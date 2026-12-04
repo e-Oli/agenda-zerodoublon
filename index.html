@@ -64,7 +64,54 @@ body.light td{border-bottom:1px solid #e2e8f0;color:#1e293b}body.light dialog{ba
   <div class="card" style="flex-direction:column;align-items:flex-start"><b style="color:#a78bfa">4️⃣ Exporter & Vérifier (📤 Exporter • 📜 Historique)</b><span>Dans <b>⚙️ Options</b>, vous pouvez copier le lien unifié propre pour Betterbird/Thunderbird, nettoyer un fichier .ics local ou consulter <b>📜 Historique</b> pour revoir chaque action effectuée.</span></div>
 </div>
 <div style="text-align:center;margin-top:14px"><button class="primary" onclick="document.getElementById('helpdlg').close()">J'ai compris</button></div></dialog>
+<dialog id="evdlg" style="max-width:580px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h3 id="evCal" style="margin:0;color:#38bdf8">✏️ Détails du rendez-vous</h3><select id="evCalSel" style="display:none;background:#12141a;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:6px 10px"></select></div><button style="padding:4px 10px;background:transparent;font-size:18px" title="Fermer" onclick="document.getElementById('evdlg').close()">✕</button></div>
+<div style="display:flex;flex-direction:column;gap:10px">
+  <label style="font-size:12px;color:#94a3b8">Titre de l'activité<input id="evT" oninput="checkDupLive()" style="width:100%;margin-top:4px"></label>
+  <div style="display:flex;gap:10px"><label style="flex:1;font-size:12px;color:#94a3b8">Date<input id="evD" type="date" onchange="checkDupLive()" style="width:100%;margin-top:4px"></label><label style="flex:1;font-size:12px;color:#94a3b8">Heure (HH:MM ou vide)<input id="evH" oninput="checkDupLive()" placeholder="14:30" style="width:100%;margin-top:4px"></label></div>
+  <label style="font-size:12px;color:#94a3b8">Lieu<input id="evL" style="width:100%;margin-top:4px"></label>
+  <label style="font-size:12px;color:#94a3b8">Description / Notes<textarea id="evDesc" rows="4" style="width:100%;margin-top:4px;background:#12141a;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:8px;font-family:inherit"></textarea></label>
+  <div id="evDupWarn" style="display:none;background:rgba(245,158,11,0.18);border:1px solid #f59e0b;color:#fbbf24;padding:10px;border-radius:8px;font-size:13px"></div>
+  <div id="evSt" style="font-size:13px;color:#34d399"></div>
+</div>
+<div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px">
+  <button class="muted" onclick="saveEv('save')">💾 Enregistrer</button>
+  <button onclick="navigator.clipboard.writeText(document.getElementById('evD').value+' '+document.getElementById('evH').value+' — '+document.getElementById('evT').value);document.getElementById('evSt').textContent='✅ Copié !'">📋 Copier</button>
+  <button id="evDelBtn" style="background:#7f1d1d" onclick="saveEv('delete')">🗑️ Supprimer</button>
+</div></dialog>
 <script>
+let IS_NEW_EV=false;
+function normTxt(s){return (s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim()}
+function checkDupLive(){
+  const t=normTxt(document.getElementById("evT").value),d=document.getElementById("evD").value,h=document.getElementById("evH").value.trim(),w=document.getElementById("evDupWarn");
+  if(!t||t.length<3||!d){w.style.display="none";return}
+  const hits=DATA.filter(e=>{if(!IS_NEW_EV&&CUR_EV&&e===CUR_EV)return false;if((e.sort||"").slice(0,10)!==d)return false;const et=normTxt(e.title);return et===t||et.includes(t)||t.includes(et)});
+  if(hits.length){w.style.display="block";w.innerHTML=`⚠️ <b>Alerte doublon détectée ce jour-là (${hits.length}) :</b><br>`+hits.map(x=>`• <b>${x.cal}</b> (${x.time}) : ${x.title}${h&&x.time===h?" <span style='color:#f87171'>[Même heure !]</span>":""}`).join("<br>")}else{w.style.display="none"}
+}
+async function openNewEv(){
+  IS_NEW_EV=true;CUR_EV=null;
+  document.getElementById("evCal").textContent="➕ Nouveau rendez-vous";
+  const sel=document.getElementById("evCalSel");sel.style.display="inline-block";sel.innerHTML="<option value='primary'>Agenda principal</option>";
+  document.getElementById("evDelBtn").style.display="none";
+  document.getElementById("evT").value="";document.getElementById("evD").value=TODAY;document.getElementById("evH").value="";document.getElementById("evL").value="";document.getElementById("evDesc").value="";document.getElementById("evSt").textContent="";document.getElementById("evDupWarn").style.display="none";
+  document.getElementById("evdlg").showModal();
+  const cals=await(await fetch("/api/calendars-writable")).json();
+  if(cals.length)sel.innerHTML=cals.map(c=>`<option value="${c.id}">${c.name}</option>`).join("");
+}
+function openEv(i){
+  CUR_EV=CUR_LIST[i];if(!CUR_EV)return;IS_NEW_EV=false;
+  document.getElementById("evCalSel").style.display="none";document.getElementById("evDelBtn").style.display="inline-block";document.getElementById("evDupWarn").style.display="none";
+  document.getElementById("evCal").textContent="✏️ "+CUR_EV.cal;
+  document.getElementById("evT").value=CUR_EV.title||"";document.getElementById("evD").value=(CUR_EV.sort||"").slice(0,10);document.getElementById("evH").value=CUR_EV.time==="Journée"?"":(CUR_EV.time||"");document.getElementById("evL").value=CUR_EV.loc||"";document.getElementById("evDesc").value=CUR_EV.desc||CUR_EV.details||"";document.getElementById("evSt").textContent="";
+  document.getElementById("evdlg").showModal();
+}
+async function saveEv(action){
+  const st=document.getElementById("evSt");st.textContent="⏳ Enregistrement...";
+  const url=IS_NEW_EV?"/api/event-create":"/api/event-update";
+  const body=IS_NEW_EV?{cal_id:document.getElementById("evCalSel").value,title:document.getElementById("evT").value,date:document.getElementById("evD").value,time:document.getElementById("evH").value,loc:document.getElementById("evL").value,desc:document.getElementById("evDesc").value}:{action,old_title:CUR_EV.title,old_sort:CUR_EV.sort,title:document.getElementById("evT").value,date:document.getElementById("evD").value,time:document.getElementById("evH").value,loc:document.getElementById("evL").value,desc:document.getElementById("evDesc").value};
+  const r=await(await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})).json();
+  if(r.ok){document.getElementById("evdlg").close();syncNow(true)}else{st.textContent="❌ "+(r.err||"Erreur")}
+}
+
 let DATA=[],MAX_ROWS=300,HIDE_DUP=false,ONLY_DUP=false,ONLY_FUT=true,DISABLE_ALARMS=true,TOTAL_ALARMS=0,SORT_COL="sort",SORT_ASC=true,CAL_MAP={};
 const TODAY=new Date().toISOString().slice(0,10),PAL=["#38bdf8","#fbbf24","#34d399","#f472b6","#a78bfa","#fb923c","#2dd4bf","#fde047"];
 function getCol(c){if(!(c in CAL_MAP))CAL_MAP[c]=PAL[Object.keys(CAL_MAP).length%PAL.length];return CAL_MAP[c]}
@@ -99,7 +146,7 @@ function render(){
     n++;if(e.dup)dup++;
     if(n<=MAX_ROWS){
       const idx=CUR_LIST.push(e)-1;
-      h+=`<tr style="cursor:pointer" title="Cliquer pour voir le détail ou modifier" onclick="openEv(${idx})" class="${e.is_extra_dup?"dup":(e.rep?"rep":"")}"><td><b>${e.date}</b></td><td>${e.time}</td><td><span class="badge" style="background:${getCol(e.cal)};color:#0f172a">${e.cal}</span></td><td><b>${e.title}</b></td><td>${e.details}</td><td>${e.diag}</td></tr>`;
+      h+=`<tr style="cursor:pointer" title="Cliquer pour voir le détail ou modifier" onclick="openEv(${idx})" class="${e.is_extra_dup?"dup":(e.rep?"rep":"")}"><td><b>${e.date}</b></td><td>${e.time}</td><td><span class="badge" style="background:${getCol(e.cal)};color:#0f172a">${e.cal}</span></td><td><b>${e.title}</b></td><td>${e.details}</td><td>${e.diag} <span style="float:right;opacity:0.8" title="Voir / Modifier">✏️</span></td></tr>`;
     }
   }
   document.getElementById("tb").innerHTML=h;
