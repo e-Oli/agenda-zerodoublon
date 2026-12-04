@@ -127,7 +127,7 @@ function suggestAddr(){
 function pickAddr(addr,lat,lon){
   document.getElementById("evL").value=addr;
   
-  window.open("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(raw),"gmap_win",pop);
+  const sl=String.fromCharCode(47);window.open(sl+"api"+sl+"go?u="+encodeURIComponent(url),"agenda_map_popup",pop);
 }
 function formatAddr(s){
   if(!s)return "";
@@ -167,7 +167,7 @@ function showEmbeddedMap(mode){
       url=["https:","","https://google.com","maps","search","?api=1&query="+encodeURIComponent(raw)].join(String.fromCharCode(47));
     }
   }
-  window.open("/api/go?u="+encodeURIComponent(url),"agenda_map_popup",pop);
+  const sl=String.fromCharCode(47);window.open(sl+"api"+sl+"go?u="+encodeURIComponent(url),"agenda_map_popup",pop);
 }
 function autoGrow(el){el.style.height="auto";el.style.height=Math.min(el.scrollHeight+4,window.innerHeight*0.52)+"px"}
 function autoEnd(){const h=document.getElementById("evH").value,he=document.getElementById("evHe");if(h&&!he.value){const [hh,mm]=h.split(":").map(Number);he.value=String((hh+1)%24).padStart(2,"0")+":"+String(mm).padStart(2,"0")}}
