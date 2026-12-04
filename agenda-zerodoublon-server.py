@@ -359,43 +359,28 @@ def api_gmaps():
 
 @app.route("/api/spellcheck", methods=["POST"])
 def api_spellcheck():
-    import urllib.parse, urllib.request, subprocess
+    import re as _re, urllib.parse, urllib.request
     b = request.get_json(silent=True) or {}
     fields = b.get("fields", {})
     issues = []
     for fname, flabel in (("title", "Titre"), ("loc", "Lieu"), ("desc", "Description")):
         txt = (fields.get(fname) or "").strip()
         if not txt: continue
-        import re as _re
-        for m in _re.finditer(r"(je|me|te|se|le|la|de|ne|que)\s+([aeiouhâàäéèêëîïôöùûüœæ]\w*)", txt, flags=_re.I):
-            bad = m.group(0)
-            p1 = m.group(1)
+        for m in _re.finditer(r"(?<![A-Za-zÀ-ÿ])(je|me|te|se|le|la|de|ne|que)\s+([aeiouhâàäéèêëîïôöùûüœæ][A-Za-zÀ-ÿ]*)", txt, flags=_re.I):
+            bad, p1 = m.group(0), m.group(1)
             rep = ("qu'" if p1.lower() == "que" else p1[:-1] + "'") + m.group(2)
             if p1[0].isupper(): rep = rep[0].upper() + rep[1:]
             issues.append({"field": fname, "label": flabel, "bad": bad, "msg": "Élision obligatoire devant une voyelle", "reps": [rep]})
         try:
             data = urllib.parse.urlencode({"text": txt, "language": "fr"}).encode("utf-8")
-            req = urllib.request.Request("http://127.0.0", data=data)
+            req = urllib.request.Request("http://127.0.0.1:8081/v2/check", data=data)
             res = json.loads(urllib.request.urlopen(req, timeout=12).read().decode("utf-8"))
             for m in res.get("matches", []):
                 off, ln = m.get("offset", 0), m.get("length", 0)
                 bad = txt[off:off+ln]
                 reps = [r["value"] for r in m.get("replacements", [])[:5]]
-                issues.append({"field": fname, "label": flabel, "bad": bad, "msg": m.get("message", "Faute détectée"), "reps": reps})
-            continue
-        except Exception:
-            pass
-        try:
-            p = subprocess.run(["hunspell", "-d", "fr_FR", "-a"], input=txt, text=True, capture_output=True, timeout=3)
-            for line in p.stdout.splitlines():
-                if line.startswith("& "):
-                    parts = line.split(":", 1)
-                    bad = parts[0].split()[1]
-                    reps = [x.strip() for x in parts[1].split(",")[:5]]
-                    issues.append({"field": fname, "label": flabel, "bad": bad, "msg": "Orthographe (Hunspell FR)", "reps": reps})
-                elif line.startswith("# "):
-                    bad = line.split()[1]
-                    issues.append({"field": fname, "label": flabel, "bad": bad, "msg": "Mot inconnu (Hunspell FR)", "reps": []})
+                if bad and not any(x["bad"] == bad and x["field"] == fname for x in issues):
+                    issues.append({"field": fname, "label": flabel, "bad": bad, "msg": m.get("message", "Faute détectée"), "reps": reps})
         except Exception:
             pass
     return jsonify({"ok": True, "issues": issues})
