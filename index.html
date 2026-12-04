@@ -80,7 +80,7 @@ body.light dialog .card,body.light dialog details{background:#f8fafc!important;c
   <div style="display:flex;gap:12px;flex-wrap:wrap"><label style="width:170px;font-size:13px;color:#94a3b8">📅 Date<input id="evD" type="date" onchange="checkDupLive()" style="width:100%;margin-top:4px"></label><label style="width:130px;font-size:13px;color:#94a3b8">🕒 Début<input id="evH" type="time" onchange="autoEnd();checkDupLive()" style="width:100%;margin-top:4px"></label><label style="width:130px;font-size:13px;color:#94a3b8">🏁 Fin<input id="evHe" type="time" style="width:100%;margin-top:4px"></label></div>
   <label style="font-size:12px;color:#94a3b8">📍 Lieu (vérifier ou corriger l'adresse)
   <div style="display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap">
-    <input id="evL" oninput="syncMapLinks()" placeholder="Ex. Grand-Place, 7500 Tournai" style="flex:1;min-width:220px">
+    <input id="evL" placeholder="Ex. Grand-Place, 7500 Tournai" style="flex:1;min-width:220px">
     <button type="button" title="Vérifier l'adresse sur OpenStreetMap (carte libre)" onclick="openMap('osm')">🗺️ OSM</button>
     <button type="button" class="primary" title="Ouvrir l'adresse dans Google Maps" onclick="openMap('gmaps')">📍 Google Maps</button>
   </div>

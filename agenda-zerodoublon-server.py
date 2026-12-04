@@ -1,3 +1,4 @@
+import subprocess
 import webbrowser
 #!/usr/bin/env python3
 __authors__ = "e-Oli & Gemini (Google)"
@@ -307,7 +308,7 @@ def api_event_create():
 def api_open_map():
     srv_t, q = request.args.get("srv", "osm"), urllib.request.quote(request.args.get("q", "").strip() or "Tournai")
     url = f"https://openstreetmap.org{q}" if srv_t == "osm" else f"https://google.com{q}"
-    webbrowser.open_new_tab(url)
+    subprocess.Popen(["xdg-open", url])
     return jsonify({"ok": True})
 
 if __name__ == "__main__": app.run(host="127.0.0.1", port=8765)
