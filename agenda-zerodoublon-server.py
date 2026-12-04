@@ -357,4 +357,40 @@ def api_gmaps():
     subprocess.Popen(["xdg-open", "https://www.google.com/maps/"], env=env, start_new_session=True)
     return jsonify({"ok": True})
 
+@app.route("/api/spellcheck", methods=["POST"])
+def api_spellcheck():
+    import urllib.parse, urllib.request, subprocess
+    b = request.get_json(silent=True) or {}
+    fields = b.get("fields", {})
+    issues = []
+    for fname, flabel in (("title", "Titre"), ("loc", "Lieu"), ("desc", "Description")):
+        txt = (fields.get(fname) or "").strip()
+        if not txt: continue
+        try:
+            data = urllib.parse.urlencode({"text": txt, "language": "fr"}).encode("utf-8")
+            req = urllib.request.Request("http://127.0.0", data=data)
+            res = json.loads(urllib.request.urlopen(req, timeout=3).read().decode("utf-8"))
+            for m in res.get("matches", []):
+                off, ln = m.get("offset", 0), m.get("length", 0)
+                bad = txt[off:off+ln]
+                reps = [r["value"] for r in m.get("replacements", [])[:5]]
+                issues.append({"field": fname, "label": flabel, "bad": bad, "msg": m.get("message", "Faute détectée"), "reps": reps})
+            continue
+        except Exception:
+            pass
+        try:
+            p = subprocess.run(["hunspell", "-d", "fr_FR", "-a"], input=txt, text=True, capture_output=True, timeout=3)
+            for line in p.stdout.splitlines():
+                if line.startswith("& "):
+                    parts = line.split(":", 1)
+                    bad = parts[0].split()[1]
+                    reps = [x.strip() for x in parts[1].split(",")[:5]]
+                    issues.append({"field": fname, "label": flabel, "bad": bad, "msg": "Orthographe (Hunspell FR)", "reps": reps})
+                elif line.startswith("# "):
+                    bad = line.split()[1]
+                    issues.append({"field": fname, "label": flabel, "bad": bad, "msg": "Mot inconnu (Hunspell FR)", "reps": []})
+        except Exception:
+            pass
+    return jsonify({"ok": True, "issues": issues})
+
 if __name__ == "__main__": app.run(host="127.0.0.1", port=8765)

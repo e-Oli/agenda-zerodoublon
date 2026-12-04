@@ -94,10 +94,12 @@ body.light dialog .card,body.light dialog details{background:#f8fafc!important;c
 </label>
 <label style="font-size:12px;color:#94a3b8">Description / Notes<textarea id="evDesc" lang="fr" spellcheck="true" lang="fr" spellcheck="true" oninput="autoGrow(this)" style="width:100%;margin-top:4px;padding:10px;font-family:inherit;line-height:1.5;resize:vertical;min-height:76px;max-height:52vh"></textarea></label>
   <div id="evDupWarn" style="display:none;background:rgba(245,158,11,0.18);border:1px solid #f59e0b;color:#fbbf24;padding:10px;border-radius:8px;font-size:13px"></div>
+  <div id="evSpellBox" style="display:none;background:#1e293b;border:1px solid #38bdf8;border-radius:8px;padding:10px;font-size:13px"></div>
   <div id="evSt" style="font-size:13px;color:#34d399"></div>
 </div>
 <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px">
   <button class="muted" onclick="saveEv('save')">💾 Enregistrer</button>
+  <button type="button" class="primary" title="Vérifier l'orthographe et la grammaire en français (100% hors ligne)" onclick="checkSpellEv()">✍️ Corriger</button>
   <button onclick="navigator.clipboard.writeText(document.getElementById('evD').value+' '+document.getElementById('evH').value+' — '+document.getElementById('evT').value);document.getElementById('evSt').textContent='✅ Copié !'">📋 Copier</button>
   <button id="evDelBtn" style="background:#b91c1c;color:#fff;border:none" onclick="saveEv('delete')">🗑️ Supprimer</button>
 </div></dialog>
@@ -145,6 +147,23 @@ async function pasteAddr(){
     document.getElementById("evSt").textContent="✅ Adresse collée et mise en forme : "+formatAddr(txt);
   }catch(e){document.getElementById("evSt").textContent="⚠️ Utilise Ctrl+V dans la case Lieu"}
 }
+async function checkSpellEv(){
+  const box=document.getElementById("evSpellBox"),st=document.getElementById("evSt");
+  st.textContent="✍️ Vérification orthographique & grammaticale en cours...";
+  const sl=String.fromCharCode(47);
+  const r=await(await fetch(sl+"api"+sl+"spellcheck",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:{title:document.getElementById("evT").value,loc:document.getElementById("evL").value,desc:document.getElementById("evDesc").value}})})).json();
+  st.textContent="";
+  if(!r.issues||!r.issues.length){box.style.display="block";box.innerHTML="<span style='color:#34d399;font-weight:bold'>✅ Aucune faute d'orthographe ni de grammaire détectée !</span>";return}
+  box.style.display="block";
+  box.innerHTML="<b>✍️ Suggestions détectées ("+r.issues.length+") :</b><br>"+r.issues.map((it,idx)=>{
+    const btns=(it.reps||[]).map(rep=>`<button type="button" style="padding:3px 8px;margin:2px;font-size:12px;background:#0284c7;color:#fff;border:none;border-radius:6px" onclick="applySpellFix('${it.field}','${it.bad.replace(/'/g,"\x27")}','${rep.replace(/'/g,"\x27")}')">${rep}</button>`).join("");
+    return `<div style="margin-top:6px;padding-top:6px;border-top:1px solid #334155">• <b>${it.label}</b> — <span style="color:#f87171;text-decoration:underline">${it.bad}</span> : <span style="color:#94a3b8">${it.msg}</span><br>${btns||"<i style='color:#64748b'>Aucune suggestion</i>"}</div>`;
+  }).join("");
+}
+function applySpellFix(field,bad,rep){
+  const map={title:"evT",loc:"evL",desc:"evDesc"},el=document.getElementById(map[field]);
+  if(el){el.value=el.value.replace(bad,rep);checkSpellEv();}
+}
 function openGoogleMaps(){
   const raw=document.getElementById("evL").value.trim();
   if(raw){
@@ -169,7 +188,7 @@ async function openNewEv(){
   document.getElementById("evCal").textContent="+ Nouveau rendez-vous";
   const sel=document.getElementById("evCalSel");sel.style.display="inline-block";sel.innerHTML="<option value='primary'>Agenda principal</option>";
   document.getElementById("evDelBtn").style.display="none";
-  document.getElementById("evT").value="";document.getElementById("evD").value=TODAY;document.getElementById("evH").value="";document.getElementById("evHe").value="";document.getElementById("evL").value="";document.getElementById("evDesc").value="";document.getElementById("evSt").textContent="";document.getElementById("evDupWarn").style.display="none";
+  document.getElementById("evT").value="";document.getElementById("evD").value=TODAY;document.getElementById("evH").value="";document.getElementById("evHe").value="";document.getElementById("evL").value="";document.getElementById("evDesc").value="";document.getElementById("evSt").textContent="";document.getElementById("evSpellBox").style.display="none";document.getElementById("evDupWarn").style.display="none";
   document.getElementById("evdlg").showModal();autoGrow(document.getElementById("evDesc"));
   const cals=await(await fetch("/api/calendars-writable")).json();
   if(cals.length)sel.innerHTML=cals.map(c=>`<option value="${c.id}">${c.name}</option>`).join("");
@@ -178,7 +197,7 @@ function openEv(i){
   CUR_EV=CUR_LIST[i];if(!CUR_EV)return;IS_NEW_EV=false;
   document.getElementById("evCalSel").style.display="none";document.getElementById("evDelBtn").style.display="inline-block";document.getElementById("evDupWarn").style.display="none";
   document.getElementById("evCal").textContent="✏️ "+CUR_EV.cal;
-  document.getElementById("evT").value=CUR_EV.title||"";document.getElementById("evD").value=(CUR_EV.sort||"").slice(0,10);const pts=(CUR_EV.time||"").split(" – ");document.getElementById("evH").value=CUR_EV.time==="Journée"?"":(pts[0]||"");document.getElementById("evHe").value=pts[1]||"";if(pts[0]&&!pts[1])autoEnd();document.getElementById("evL").value=formatAddr(CUR_EV.loc||"");document.getElementById("evDesc").value=CUR_EV.desc||"";document.getElementById("evSt").textContent="";
+  document.getElementById("evT").value=CUR_EV.title||"";document.getElementById("evD").value=(CUR_EV.sort||"").slice(0,10);const pts=(CUR_EV.time||"").split(" – ");document.getElementById("evH").value=CUR_EV.time==="Journée"?"":(pts[0]||"");document.getElementById("evHe").value=pts[1]||"";if(pts[0]&&!pts[1])autoEnd();document.getElementById("evL").value=formatAddr(CUR_EV.loc||"");document.getElementById("evDesc").value=CUR_EV.desc||"";document.getElementById("evSt").textContent="";document.getElementById("evSpellBox").style.display="none";
   document.getElementById("evdlg").showModal();autoGrow(document.getElementById("evDesc"));
 }
 async function saveEv(action){
