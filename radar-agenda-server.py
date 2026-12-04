@@ -78,7 +78,41 @@ HTML = """<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Rada
 <div class="bar"><span id="stats">Chargement...</span><span id="al" class="alert"></span></div>
 <table><thead><tr><th onclick="sortBy('sort')">Date ↕</th><th onclick="sortBy('time')">Heure ↕</th><th onclick="sortBy('cal')">Agenda ↕</th><th onclick="sortBy('title')">Activité / Événement ↕</th><th>Lieu / Détails</th><th onclick="sortBy('diag')">Diagnostic ↕</th></tr></thead><tbody id="tb"></tbody></table>
 <dialog id="dlg"><h3>Sous-agendas Google (.ics) — 1 lien par ligne</h3><textarea id="urls"></textarea><div style="text-align:right"><button onclick="dlg.close()">Annuler</button> <button class="primary" onclick="saveCfg()">Enregistrer & Synchroniser</button></div></dialog>
-<script>let DATA=[], ONLY_DUP=false, SORT_COL="sort", SORT_ASC=false; async function syncNow(){ document.getElementById("stats").textContent="⏳ Synchronisation Google en cours..."; const r=await fetch("/api/events"); const j=await r.json(); DATA=j.events; document.getElementById("al").textContent=j.dups?`🚨 ${j.dups} doublon(s) le même jour détecté(s) !`:"✅ Aucun doublon le même jour"; render(j.urls_count); } function toggleFut(){ ONLY_FUT=!ONLY_FUT; document.getElementById("bfut").classList.toggle("primary",ONLY_FUT); document.getElementById("bfut").classList.toggle("primary",ONLY_FUT); render(); } function toggleDup(){ ONLY_DUP=!ONLY_DUP; document.getElementById("bdup").classList.toggle("active",ONLY_DUP); document.getElementById("bfut").classList.toggle("primary",ONLY_FUT); render(); } function sortBy(col){ if(SORT_COL===col) SORT_ASC=!SORT_ASC; else { SORT_COL=col; SORT_ASC=true; } DATA.sort((a,b)=>(a[col]||"").localeCompare(b[col]||"")*(SORT_ASC?1:-1)); document.getElementById("bfut").classList.toggle("primary",ONLY_FUT); render(); } function render(uc){ const q=document.getElementById("q").value.trim().toLowerCase().split(/\s+/).filter(Boolean); const tb=document.getElementById("tb"); let html="", n=0; for(const e of DATA){ if(ONLY_FUT && e.sort.slice(0,10) < TODAY) continue; if(ONLY_DUP && !e.dup) continue; const hay=(e.date+" "+e.time+" "+e.cal+" "+e.title+" "+e.details+" "+e.diag).toLowerCase(); if(q.length && !q.every(w=>hay.includes(w))) continue; n++; html+=`<tr onclick="navigator.clipboard.writeText(this.innerText)" title="Cliquer pour copier la ligne" class="${e.dup?"dup":(e.rep?"rep":"")}"><td><b>${e.date}</b></td><td>${e.time}</td><td><span class="badge">${e.cal}</span></td><td><b>${e.title}</b></td><td>${e.details}</td><td>${e.diag}</td></tr>`; } tb.innerHTML=html; document.getElementById("stats").textContent=`📊 ${n} événement(s) affiché(s) sur ${DATA.length} au total`; } async function openCfg(){ const r=await fetch("/api/urls"); document.getElementById("urls").value=await r.text(); dlg.showModal(); } async function saveCfg(){ await fetch("/api/urls",{method:"POST",body:document.getElementById("urls").value}); dlg.close(); syncNow(); } syncNow();</script></body></html>"""
+<script>
+let DATA=[], ONLY_DUP=false, ONLY_FUT=true, SORT_COL="sort", SORT_ASC=true;
+const TODAY=new Date().toISOString().slice(0,10);
+async function syncNow(){
+  document.getElementById("stats").textContent="⏳ Synchronisation Google en cours...";
+  const r=await fetch("/api/events");
+  const j=await r.json();
+  DATA=j.events||[];
+  document.getElementById("bfut").classList.toggle("primary",ONLY_FUT);
+  DATA.sort((a,b)=>(a.sort||"").localeCompare(b.sort||""));
+  render();
+}
+function toggleFut(){ ONLY_FUT=!ONLY_FUT; document.getElementById("bfut").classList.toggle("primary",ONLY_FUT); render(); }
+function toggleDup(){ ONLY_DUP=!ONLY_DUP; document.getElementById("bdup").classList.toggle("active",ONLY_DUP); render(); }
+function sortBy(col){ if(SORT_COL===col) SORT_ASC=!SORT_ASC; else { SORT_COL=col; SORT_ASC=true; } DATA.sort((a,b)=>(a[col]||"").localeCompare(b[col]||"")*(SORT_ASC?1:-1)); render(); }
+function render(){
+  const q=document.getElementById("q").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const tb=document.getElementById("tb");
+  let html="", n=0, dupShown=0;
+  for(const e of DATA){
+    if(ONLY_FUT && (e.sort||"").slice(0,10) < TODAY) continue;
+    if(ONLY_DUP && !e.dup) continue;
+    const hay=(e.date+" "+e.time+" "+e.cal+" "+e.title+" "+e.details+" "+e.diag).toLowerCase();
+    if(q.length && !q.every(w=>hay.includes(w))) continue;
+    n++; if(e.dup) dupShown++;
+    html+=`<tr onclick="navigator.clipboard.writeText(this.innerText)" title="Cliquer pour copier" class="${e.dup?"dup":(e.rep?"rep":"")}"><td><b>${e.date}</b></td><td>${e.time}</td><td><span class="badge">${e.cal}</span></td><td><b>${e.title}</b></td><td>${e.details}</td><td>${e.diag}</td></tr>`;
+  }
+  tb.innerHTML=html;
+  document.getElementById("stats").textContent=`📊 ${n} événement(s) affiché(s) sur ${DATA.length} au total`;
+  document.getElementById("al").textContent=dupShown?`🚨 ${dupShown} doublon(s) exact(s) dans cette vue !`:"✅ Aucun doublon exact dans cette vue";
+}
+async function openCfg(){ const r=await fetch("/api/urls"); document.getElementById("urls").value=await r.text(); dlg.showModal(); }
+async function saveCfg(){ await fetch("/api/urls",{method:"POST",body:document.getElementById("urls").value}); dlg.close(); syncNow(); }
+syncNow();
+</script></body></html>"""
 
 @app.route("/")
 def index(): return render_template_string(HTML)
