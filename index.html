@@ -45,7 +45,7 @@ body.light td{border-bottom:1px solid #e2e8f0;color:#1e293b}body.light dialog{ba
 <form action="/api/clean-ics" method="post" enctype="multipart/form-data" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid #334155;padding-top:10px">
 <span style="font-size:13px;color:#94a3b8">Nettoyer un fichier .ics local :</span><input type="file" name="file" accept=".ics" required style="padding:6px;min-width:190px">
 <button type="submit" class="muted">✨ Supprimer doublons + alarmes</button></form></details>
-<div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><div> <button onclick="document.getElementById('dlg').close();syncNow(true)">🔄 Recharger depuis Internet</button> <button onclick="openHist()">📜 Historique</button> <button id="btheme" onclick="toggleTheme()">☀️ Thème clair</button></div><button class="primary" onclick="openCfg()">Fermer</button></div></dialog>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><div> <button onclick="document.getElementById('dlg').close();syncNow(true)">🔄 Recharger depuis Internet</button> <button onclick="openHist()">📜 Historique</button> <button onclick="document.getElementById('helpdlg').showModal()">❓ Mode d'emploi</button> <button id="btheme" onclick="toggleTheme()">☀️ Thème clair</button></div><button class="primary" onclick="openCfg()">Fermer</button></div></dialog>
 <dialog id="hdlg"><h3 style="margin-top:0;color:#38bdf8">📜 Historique des nettoyages effectués</h3><div id="hlist" style="max-height:55vh;overflow-y:auto;display:flex;flex-direction:column;gap:10px"></div><div style="text-align:right;margin-top:12px"><button onclick="document.getElementById('hdlg').close()">Fermer</button></div></dialog>
 <dialog id="cdlg" style="max-width:460px"><h3 style="margin-top:0;color:#38bdf8">🧹 Que souhaitez-vous nettoyer ?</h3>
 <p style="font-size:13px;color:#94a3b8">L'opération s'applique sur vos agendas en ligne (Google), votre flux unifié (.ics) et met à jour l'affichage automatiquement :</p>
@@ -55,6 +55,14 @@ body.light td{border-bottom:1px solid #e2e8f0;color:#1e293b}body.light dialog{ba
   <button class="primary" style="padding:11px" onclick="execClean(false,true)">🔕 Retirer uniquement les alarmes</button>
 </div>
 <div style="text-align:right"><button onclick="document.getElementById('cdlg').close()">Annuler</button></div></dialog>
+<dialog id="helpdlg" style="max-width:640px"><h3 style="margin-top:0;color:#38bdf8">📖 Mode d'emploi — Agenda ZéroDoublon</h3>
+<div style="display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.5;max-height:60vh;overflow-y:auto">
+  <div class="card" style="flex-direction:column;align-items:flex-start"><b style="color:#38bdf8">1️⃣ Ajouter vos agendas (⚙️ Options)</b><span>Collez les liens iCal (.ics) de vos agendas (Google, Nextcloud, iCloud, Infomaniak...). Vous pouvez cocher ou décocher chaque sous-agenda à tout moment.</span></div>
+  <div class="card" style="flex-direction:column;align-items:flex-start"><b style="color:#fbbf24">2️⃣ Repérer les doublons et alarmes</b><span>En haut de l'écran, les compteurs indiquent immédiatement le nombre de <b>🚨 doublons</b> (identiques ou quasi-identiques ≥ 88 %) et de <b>🔔 alarmes</b> détectés. Cliquez sur le compteur des doublons pour les inspecter.</span></div>
+  <div class="card" style="flex-direction:column;align-items:flex-start"><b style="color:#34d399">3️⃣ Nettoyer en 1 clic (🧹 Nettoyer)</b><span>Choisissez de supprimer les doublons, les alarmes ou les deux : le nettoyage s'applique définitivement (sur Google en ligne et dans votre flux .ics) et l'affichage s'actualise automatiquement.</span></div>
+  <div class="card" style="flex-direction:column;align-items:flex-start"><b style="color:#a78bfa">4️⃣ Exporter & Vérifier (📤 Exporter • 📜 Historique)</b><span>Dans <b>⚙️ Options</b>, vous pouvez copier le lien unifié propre pour Betterbird/Thunderbird, nettoyer un fichier .ics local ou consulter <b>📜 Historique</b> pour revoir chaque action effectuée.</span></div>
+</div>
+<div style="text-align:right;margin-top:14px"><button class="primary" onclick="document.getElementById('helpdlg').close()">J'ai compris</button></div></dialog>
 <script>
 let DATA=[],MAX_ROWS=300,HIDE_DUP=false,ONLY_DUP=false,ONLY_FUT=true,DISABLE_ALARMS=true,TOTAL_ALARMS=0,SORT_COL="sort",SORT_ASC=true,CAL_MAP={};
 const TODAY=new Date().toISOString().slice(0,10),PAL=["#38bdf8","#fbbf24","#34d399","#f472b6","#a78bfa","#fb923c","#2dd4bf","#fde047"];
