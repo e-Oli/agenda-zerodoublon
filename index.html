@@ -33,7 +33,7 @@ body.light td{border-bottom:1px solid #e2e8f0;color:#1e293b}body.light dialog{ba
 <dialog id="dlg"><h3 id="dlgTitle" style="margin-top:0;color:#38bdf8">⚙️ Sous-agendas (.ics)</h3>
 <div class="box-tool"><div style="font-weight:bold;color:#34d399;margin-bottom:6px">🔕 Flux unifié ZéroDoublon &amp; sans alarmes (Betterbird / autres agendas)</div>
 <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><code style="background:#12141a;color:#38bdf8;padding:7px 10px;border-radius:6px">http://127.0.0</code>
-<button onclick="navigator.clipboard.writeText('http://127.0.0);this.textContent='✅ Copié !'">📋 Copier</button>
+<button onclick="navigator.clipboard.writeText(location.origin+'/agenda-unifie.ics');this.textContent='✅ Copié !'">📋 Copier</button>
 <a href="/agenda-unifie.ics" download="agenda-zerodoublon.ics"><button type="button" class="primary">⬇️ Télécharger .ics</button></a></div>
 <form action="/api/clean-ics" method="post" enctype="multipart/form-data" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid #334155;padding-top:10px">
 <span style="font-size:13px;color:#94a3b8">Nettoyer un .ics local :</span><input type="file" name="file" accept=".ics" required style="padding:6px;min-width:190px">
