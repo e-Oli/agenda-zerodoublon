@@ -150,7 +150,7 @@ def api_urls():
         open(URLS, "w", encoding="utf-8").write(request.get_data(as_text=True).strip() + chr(10))
         global MEM_CACHE; MEM_CACHE = None
     for f in os.listdir(CACHE): os.remove(os.path.join(CACHE, f))
-        return "OK"
+    return "OK"
     urls = [u.strip() for u in open(URLS, encoding="utf-8", errors="ignore") if u.strip().startswith("http")] if os.path.exists(URLS) else []
     res = []
     for i, u in enumerate(urls):
