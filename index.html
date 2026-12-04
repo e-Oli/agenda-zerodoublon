@@ -150,7 +150,7 @@ function render(){
     n++;if(e.dup)dup++;
     if(n<=MAX_ROWS){
       const idx=CUR_LIST.push(e)-1;
-      h+=`<tr style="cursor:pointer" title="Cliquer pour voir le détail ou modifier" onclick="openEv(${idx})" class="${e.is_extra_dup?"dup":(e.rep?"rep":"")}"><td><b>${e.date}</b></td><td>${e.time}</td><td><span class="badge" style="background:${getCol(e.cal)};color:#0f172a">${e.cal}</span></td><td><b>${e.title}</b></td><td>${e.loc||""}</td><td><div style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:460px">${e.desc||e.details||""}</div></td><td>${e.diag} <span style="float:right;opacity:0.8" title="Voir / Modifier">✏️</span></td></tr>`;
+      h+=`<tr style="cursor:pointer" title="Cliquer pour voir le détail ou modifier" onclick="openEv(${idx})" class="${e.is_extra_dup?"dup":(e.rep?"rep":"")}"><td><b>${e.date}</b></td><td>${e.time}</td><td><span class="badge" style="background:${getCol(e.cal)};color:#0f172a">${e.cal}</span></td><td><b>${e.title}</b></td><td>${e.loc||""}</td><td><div style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:460px">${e.desc||e.details||""}</div></td><td>${e.diag}</td></tr>`;
     }
   }
   document.getElementById("tb").innerHTML=h;
