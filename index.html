@@ -146,12 +146,24 @@ async function showEmbeddedMap(srv){
 }
 function extractStreetAddr(s){
   const f=formatAddr(s);
-  const m=f.match(/(?:^|[\s,\-"('])(grand[-\s]?place|rue|avenue|av\.|boulevard|bd\.|place|chauss[ée]e|chemin|all[ée]e|impasse|quai|dr[èe]ve|clos|sentier|route|square|voie|passage|esplanade|parvis|faubourg|cours|venelle|pl\.|ch\.)(.*)/i);
+  const m=f.match(/(?:^|[\s,\-"(\x27])(grand[-\s]?place|rue|avenue|av\.|boulevard|bd\.|place|chauss[ée]e|chemin|all[ée]e|impasse|quai|dr[èe]ve|clos|sentier|route|square|voie|passage|esplanade|parvis|faubourg|cours|venelle|pl\.|ch\.)\b(.*)/i);
   return m?(m[1]+m[2]).trim():f;
 }
 function formatAddr(s){
   if(!s)return "";
-  return s.replace(/"([^"]+)"\s*/g,"$1, ").replace(/([A-Za-zÀ-ÿ])(\d)/g,"$1 $2").replace(/(\d)([A-Za-zÀ-ÿ]{2,})/g,"$1 $2").replace(/(de|du|des|au|aux|à|a|le|la|les)(l')/gi,"$1 $2").replace(/\s+,/g,",").replace(/,\s*,/g,",").replace(/\s{2,}/g," ").trim();
+  return s.replace(/"([^"]+)"\s*/g,"$1, ").replace(/([A-Za-zÀ-ÿ])(\d)/g,"$1 $2").replace(/(\d)([A-Za-zÀ-ÿ]{2,})/g,"$1 $2").replace(/\b(de|du|des|au|aux|à|a|le|la|les)(l\x27)/gi,"$1 $2").replace(/\s+,/g,",").replace(/,\s*,/g,",").replace(/\s{2,}/g," ").trim();
+}
+function showEmbeddedMap(srv){
+  const raw=extractStreetAddr(document.getElementById("evL").value.trim()||"Tournai, Belgique");
+  if(srv==="osm"){
+    const osmQ=new URLSearchParams({query:raw,zoom:"18"}).toString();
+    window.open("https://openstreetmap.org?"+osmQ,"_blank","noopener");
+    return;
+  }
+  const wrap=document.getElementById("mapWrap"),fr=document.getElementById("mapFrame"),st=document.getElementById("mapStatus");
+  wrap.style.display="block";
+  st.textContent="📍 Carte : "+raw;
+  fr.src="https://google.com"+encodeURIComponent(raw)+"&output=embed";
 }
 function autoGrow(el){el.style.height="auto";el.style.height=Math.min(el.scrollHeight+4,window.innerHeight*0.52)+"px"}
 function autoEnd(){const h=document.getElementById("evH").value,he=document.getElementById("evHe");if(h&&!he.value){const [hh,mm]=h.split(":").map(Number);he.value=String((hh+1)%24).padStart(2,"0")+":"+String(mm).padStart(2,"0")}}
