@@ -305,7 +305,7 @@ def api_event_create():
 
 @app.route("/api/open-map")
 def api_open_map():
-    srv_t, q = request.args.get("srv", "osm"), urllib.parse.quote(request.args.get("q", "").strip() or "Tournai")
+    srv_t, q = request.args.get("srv", "osm"), urllib.request.quote(request.args.get("q", "").strip() or "Tournai")
     url = f"https://openstreetmap.org{q}" if srv_t == "osm" else f"https://google.com{q}"
     webbrowser.open_new_tab(url)
     return jsonify({"ok": True})
