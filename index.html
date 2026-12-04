@@ -32,7 +32,7 @@ dialog{background:#fff;color:#0f172a}body.light .card,body.light .box-tool{backg
   <button title="Gérer les sous-agendas (.ics), l'export unifié, l'historique et le thème" onclick="openCfg()">⚙️ Options</button>
 </div>
 <div class="bar"><span id="stats">Chargement...</span><span id="al" class="alert"></span></div>
-<div style="overflow:auto;max-height:calc(100vh - 148px);margin-top:8px"><table style="margin-top:0"><thead><tr><th onclick="sortBy('sort')">📅 Date ↕</th><th onclick="sortBy('time')">🕒 Heure ↕</th><th onclick="sortBy('cal')">📂 Agenda ↕</th><th onclick="sortBy('title')">📌 Activité ↕</th><th onclick="sortBy('loc')">📍 Lieu ↕</th><th>📝 Détails</th><th onclick="sortBy('diag')">🩺 État ↕</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div style="overflow:auto;max-height:calc(100vh - 148px);margin-top:8px"><table style="margin-top:0"><thead><tr><th onclick="sortBy('sort')">📅 Date ↕</th><th onclick="sortBy('time')">🕒 Heure ↕</th><th onclick="sortBy('cal')">📂 Agenda ↕</th><th onclick="sortBy('title')">📌 Activité ↕</th><th onclick="sortBy('loc')">📍 Lieu ↕</th><th>📝 Détails</th></tr></thead><tbody id="tb"></tbody></table></div>
 <dialog id="dlg"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 id="dlgTitle" style="margin:0;color:#38bdf8">⚙️ Gestion des Sources, Flux & Fichiers (.ics)</h3><button style="padding:4px 10px;background:transparent;font-size:18px" title="Fermer" onclick="openCfg()">✕</button></div>
 <div style="display:flex;gap:8px;margin:12px 0;flex-wrap:wrap"><input id="nu" type="text" style="-webkit-text-security:disc" placeholder="Coller une URL iCal (https://...)...">
 <button class="primary" onclick="addU()">+ Ajouter</button>
@@ -50,7 +50,7 @@ dialog{background:#fff;color:#0f172a}body.light .card,body.light .box-tool{backg
 <button type="submit" class="muted">✨ Supprimer doublons + alarmes</button></form></details>
 <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px"> <button onclick="document.getElementById('dlg').close();syncNow(true)">🔄 Recharger depuis Internet</button> <button onclick="openHist()">📜 Historique</button> <button onclick="document.getElementById('helpdlg').showModal()">❓ Mode d'emploi</button> <button id="btheme" onclick="toggleTheme()">☀️ Thème clair</button></div></dialog>
 <dialog id="hdlg"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="margin:0;color:#38bdf8">📜 Historique des nettoyages effectués</h3><button style="padding:4px 10px;background:transparent;font-size:18px" title="Fermer" onclick="document.getElementById('hdlg').close()">✕</button></div><div id="hlist" style="max-height:55vh;overflow-y:auto;display:flex;flex-direction:column;gap:10px"></div></dialog>
-<dialog id="cdlg" style="max-width:460px"><h3 style="margin-top:0;color:#38bdf8">🧹 Que souhaitez-vous nettoyer ?</h3>
+<dialog id="cdlg" style="max-width:650px"><h3 style="margin-top:0;color:#38bdf8">🧹 Que souhaitez-vous nettoyer ?</h3>
 <p style="font-size:13px;color:#94a3b8">L'opération s'applique sur vos agendas en ligne (Google), votre flux unifié (.ics) et met à jour l'affichage automatiquement :</p>
 <div style="display:flex;flex-direction:column;gap:10px;margin:14px 0">
   <button class="muted" style="padding:12px;font-size:15px" onclick="execClean(true,true)">✨ Supprimer les doublons + couper les alarmes</button>
@@ -150,7 +150,7 @@ function render(){
     n++;if(e.dup)dup++;
     if(n<=MAX_ROWS){
       const idx=CUR_LIST.push(e)-1;
-      h+=`<tr style="cursor:pointer" title="Cliquer pour voir le détail ou modifier" onclick="openEv(${idx})" class="${e.is_extra_dup?"dup":(e.rep?"rep":"")}"><td><b>${e.date}</b></td><td>${e.time}</td><td><span class="badge" style="background:${getCol(e.cal)};color:#0f172a">${e.cal}</span></td><td><b>${e.title}</b></td><td>${e.loc||""}</td><td><div style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:460px">${e.desc||e.details||""}</div></td><td>${e.diag}</td></tr>`;
+      h+=`<tr style="cursor:pointer" title="Cliquer pour voir le détail ou modifier" onclick="openEv(${idx})" class="${e.is_extra_dup?"dup":(e.rep?"rep":"")}"><td><b>${e.date}</b></td><td>${e.time}</td><td><span class="badge" style="background:${getCol(e.cal)};color:#0f172a">${e.cal}</span></td><td><b>${e.title}</b></td><td>${e.loc||""}</td><td><div style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:650px">${e.desc||e.details||""}</div></td></tr>`;
     }
   }
   document.getElementById("tb").innerHTML=h;
