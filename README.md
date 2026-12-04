@@ -4,7 +4,7 @@ Application web locale rapide et sombre pour rechercher instantanément dans plu
 
 ## Auteurs & Collaboration
 - **Idée originale, tests & conception fonctionnelle :** [e-Oli](https://github.com)
-- **Développement & co-création technique :** Assistant IA (Google)
+- **Développement & co-création technique :** Gemini (Google)
 
 ## Dépendances
 - python-flask
