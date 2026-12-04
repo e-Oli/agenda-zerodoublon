@@ -1,132 +1,62 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><link rel="icon" type="image/png" href="/icon.png"><title>Agenda ZéroDoublon — Recherche &amp; Nettoyage</title>
-<style>*{box-sizing:border-box}::-webkit-scrollbar{width:8px}::-webkit-scrollbar-track{background:#12141a}::-webkit-scrollbar-thumb{background:#334155;border-radius:4px}
-body{background:#12141a;color:#e6e9ef;font-family:"Noto Sans",sans-serif;margin:0;padding:18px}
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><link rel="icon" type="image/png" href="/icon.png"><title>Agenda ZéroDoublon</title>
+<style>*{box-sizing:border-box}body{background:#12141a;color:#e6e9ef;font-family:"Noto Sans",sans-serif;margin:0;padding:18px}
 .top{display:flex;gap:10px;align-items:center;margin-bottom:12px;position:sticky;top:0;background:#12141a;padding:8px 0;z-index:10;flex-wrap:wrap}
 input{flex:1;min-width:260px;background:#1c2029;color:#fff;border:2px solid #38bdf8;border-radius:10px;padding:11px 14px;font-size:15px;outline:none}
-button{background:#252a36;color:#e6e9ef;border:1px solid #384152;border-radius:10px;padding:11px 15px;font-size:14px;font-style:normal;font-weight:bold;cursor:pointer}
-button:hover{border-color:#38bdf8;background:#2f3646}
-button.active{background:#b91c1c;color:#fff;border-color:#ef4444}
-button.primary{background:#0284c7;color:#fff;border:none}
-.bar{display:flex;justify-content:space-between;margin-bottom:12px;font-weight:bold;color:#94a3b8;font-size:14px}
-.alert{color:#f87171;font-size:15px}
-table{width:100%;border-collapse:collapse;background:#181b22;border-radius:10px;overflow:hidden}
-th{background:#20242e;color:#38bdf8;text-align:left;padding:12px;position:sticky;top:62px;cursor:pointer;user-select:none}
-td{padding:10px 12px;border-bottom:1px solid #262b36;font-size:14px}
-tr{cursor:pointer}tr:hover{background:#232834}
-tr.dup{background:#4c1d1d !important}tr.rep{background:#3b2c14}
+button{background:#252a36;color:#e6e9ef;border:1px solid #384152;border-radius:10px;padding:11px 15px;font-size:14px;font-weight:bold;cursor:pointer}
+button:hover{border-color:#38bdf8;background:#2f3646}button.active{background:#b91c1c;color:#fff}button.muted{background:#065f46;color:#ecfdf5;border-color:#10b981}button.primary{background:#0284c7;color:#fff;border:none}
+.bar{display:flex;justify-content:space-between;margin-bottom:12px;font-weight:bold;color:#94a3b8;font-size:14px;flex-wrap:wrap;gap:8px}.alert{color:#f87171}
+table{width:100%;border-collapse:collapse;background:#181b22;border-radius:10px;overflow:hidden}th{background:#20242e;color:#38bdf8;text-align:left;padding:12px;position:sticky;top:62px;cursor:pointer}
+td{padding:10px 12px;border-bottom:1px solid #262b36;font-size:14px}tr{cursor:pointer}tr:hover{background:#232834}tr.dup{background:#4c1d1d!important}tr.rep{background:#3b2c14}
 .badge{padding:4px 10px;border-radius:6px;font-size:12px;font-weight:bold;white-space:nowrap;display:inline-block}
-dialog{position:fixed;top:82px;left:50%;transform:translateX(-50%);margin:0;z-index:50;box-shadow:0 24px 60px rgba(0,0,0,0.85);background:#181b22;color:#fff;border:1px solid #38bdf8;border-radius:14px;width:980px;max-width:94vw;padding:22px}
-dialog::backdrop{background:rgba(0,0,0,0.7)}
-.card{background:#252a36;padding:12px 14px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:0}
-
-body.light{background:#f1f5f9;color:#0f172a}
-body.light .top{background:#f1f5f9}
-body.light input{background:#ffffff;color:#0f172a;border-color:#0284c7}
-body.light button{background:#ffffff;color:#1e293b;border-color:#cbd5e1}
-body.light button:hover{background:#e2e8f0;border-color:#0284c7}
-body.light button.primary{background:#0284c7;color:#ffffff}
-body.light button.active{background:#dc2626;color:#ffffff}
-body.light table{background:#ffffff;box-shadow:0 2px 10px rgba(0,0,0,0.06)}
-body.light th{background:#e2e8f0;color:#0369a1}
-body.light td{border-bottom:1px solid #e2e8f0;color:#1e293b}
-body.light tr:hover{background:#f8fafc}
-body.light tr.dup{background:#fee2e2 !important}
-body.light tr.rep{background:#fef3c7}
-body.light dialog{background:#ffffff;color:#0f172a;border-color:#0284c7}
-body.light .card{background:#f8fafc;border:1px solid #cbd5e1}
+dialog{position:fixed;top:54px;left:50%;transform:translateX(-50%);margin:0;z-index:50;background:#181b22;color:#fff;border:1px solid #38bdf8;border-radius:14px;width:980px;max-width:94vw;padding:22px}
+.card{background:#252a36;padding:12px 14px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:12px}.box-tool{background:#1f2430;border:1px solid #334155;border-radius:10px;padding:14px;margin-bottom:14px}
+body.light{background:#f1f5f9;color:#0f172a}body.light .top{background:#f1f5f9}body.light input{background:#fff;color:#0f172a}body.light button{background:#fff;color:#1e293b;border-color:#cbd5e1}
+body.light button.primary{background:#0284c7;color:#fff}body.light button.muted{background:#059669;color:#fff}body.light table{background:#fff}body.light th{background:#e2e8f0;color:#0369a1}
+body.light td{border-bottom:1px solid #e2e8f0;color:#1e293b}body.light dialog{background:#fff;color:#0f172a}body.light .card,body.light .box-tool{background:#f8fafc;border:1px solid #cbd5e1}
 </style></head><body>
-<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding:6px 4px">
-  <div style="display:flex;align-items:center;gap:12px">
-    <img src="/icon.png" alt="Agenda ZéroDoublon" style="width:44px;height:44px;border-radius:11px;box-shadow:0 4px 14px rgba(56,189,248,0.3)">
-    <div>
-      <div style="font-size:21px;font-weight:800;letter-spacing:-0.3px;line-height:1.1">
-        <span style="color:#f8fafc">Agenda </span><span style="background:linear-gradient(90deg,#38bdf8,#34d399);-webkit-background-clip:text;-webkit-text-fill-color:transparent">ZéroDoublon</span>
-      </div>
-      <div style="font-size:12px;color:#94a3b8;margin-top:2px">Recherche instantanée &amp; détection de doublons multi-agendas (.ics)</div>
-    </div>
-  </div>
-  <div style="font-size:11px;color:#64748b;background:#181b22;border:1px solid #262b36;padding:5px 10px;border-radius:99px">✨ Co-créé par <b style="color:#94a3b8">e-Oli</b> &amp; <b style="color:#38bdf8">Gemini</b></div>
-</div>
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+  <div style="display:flex;align-items:center;gap:12px"><img src="/icon.png" style="width:44px;height:44px;border-radius:11px">
+    <div><div style="font-size:21px;font-weight:800"><span style="color:#f8fafc">Agenda </span><span style="color:#38bdf8">ZéroDoublon</span></div>
+    <div style="font-size:12px;color:#94a3b8">Recherche instantanée, suppression des doublons &amp; coupure globale des alarmes (.ics)</div></div></div>
+  <div style="font-size:11px;color:#64748b">✨ Co-créé par e-Oli &amp; Gemini</div></div>
 <div class="top">
-  <input id="q" placeholder="🔍 Rechercher une ville, une activité, une date (ex: Tournai, brocante, 12/2026)..." oninput="render()" autofocus>
+  <input id="q" placeholder="🔍 Rechercher une ville, une activité, une date..." oninput="render()" autofocus>
   <button id="bfut" class="primary" onclick="toggleFut()">📅 À venir</button>
   <button id="bdup" onclick="toggleDup()">🚨 Doublons exacts</button>
+  <button id="balarm" class="muted" onclick="toggleAlarms()">🔕 Alarmes désactivées</button>
   <button class="primary" onclick="syncNow(true)">🔄 Actualiser Google</button>
-  <button onclick="openCfg()">⚙️ Agendas (.ics)</button><button id="btheme" onclick="toggleTheme()" title="Changer de thème">☀️</button>
+  <button onclick="openCfg()">⚙️ Agendas (.ics)</button><button id="btheme" onclick="toggleTheme()">☀️</button>
 </div>
-<div class="bar"><span id="stats">Chargement instantané...</span><span id="al" class="alert"></span></div>
-<table><thead><tr><th onclick="sortBy(\x27sort\x27)">Date ↕</th><th onclick="sortBy(\x27time\x27)">Heure ↕</th><th onclick="sortBy(\x27cal\x27)">Agenda ↕</th><th onclick="sortBy(\x27title\x27)">Activité / Événement ↕</th><th>Lieu / Détails</th><th onclick="sortBy(\x27diag\x27)">Diagnostic ↕</th></tr></thead><tbody id="tb"></tbody></table>
-<dialog id="dlg">
-  <h3 id="dlgTitle" style="margin-top:0;color:#38bdf8">⚙️ Sous-agendas Google (.ics)</h3>
-  <div style="display:flex;gap:8px;margin:12px 0 16px 0">
-    <input id="nu" type="text" autocomplete="off" style="-webkit-text-security:disc" placeholder="Coller ici une adresse secrète au format iCal (https://google.com...)...">
-    <button class="primary" onclick="addU()">+ Ajouter</button>
-  </div>
-  <div id="ul" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(390px,1fr));gap:10px;max-height:calc(100vh - 180px);overflow-y:auto"></div>
-  <div style="text-align:right;margin-top:14px"><button onclick="openCfg()">Fermer</button></div>
-</dialog>
+<div class="bar"><span id="stats">Chargement...</span><span id="al" class="alert"></span></div>
+<table><thead><tr><th onclick="sortBy('sort')">Date ↕</th><th onclick="sortBy('time')">Heure ↕</th><th onclick="sortBy('cal')">Agenda ↕</th><th onclick="sortBy('title')">Activité ↕</th><th>Lieu / Détails</th><th onclick="sortBy('diag')">Diagnostic ↕</th></tr></thead><tbody id="tb"></tbody></table>
+<dialog id="dlg"><h3 id="dlgTitle" style="margin-top:0;color:#38bdf8">⚙️ Sous-agendas (.ics)</h3>
+<div class="box-tool"><div style="font-weight:bold;color:#34d399;margin-bottom:6px">🔕 Flux unifié sans doublons ni alarmes (Betterbird / autres agendas)</div>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><code style="background:#12141a;color:#38bdf8;padding:7px 10px;border-radius:6px">http://127.0.0</code>
+<button onclick="navigator.clipboard.writeText('http://127.0.0);this.textContent='✅ Copié !'">📋 Copier le lien</button>
+<a href="/agenda-unifie.ics" download="agenda-zerodoublon.ics"><button type="button" class="primary">⬇️ Télécharger .ics propre</button></a></div>
+<form action="/api/clean-ics" method="post" enctype="multipart/form-data" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid #334155;padding-top:10px">
+<span style="font-size:13px;color:#94a3b8">Nettoyer un fichier .ics local :</span><input type="file" name="file" accept=".ics" required style="padding:6px;min-width:200px">
+<button type="submit" class="muted">🔕 Retirer toutes les alarmes</button></form></div>
+<div style="display:flex;gap:8px;margin:12px 0"><input id="nu" type="text" style="-webkit-text-security:disc" placeholder="Coller une URL iCal (https://...)..."><button class="primary" onclick="addU()">+ Ajouter</button></div>
+<div id="ul" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(390px,1fr));gap:10px;max-height:50vh;overflow-y:auto"></div>
+<div style="text-align:right;margin-top:14px"><button onclick="openCfg()">Fermer</button></div></dialog>
 <script>
-let DATA=[], ONLY_DUP=false, ONLY_FUT=true, SORT_COL="sort", SORT_ASC=true;
-const TODAY=new Date().toISOString().slice(0,10);
-const PAL=["#38bdf8","#fbbf24","#34d399","#f472b6","#a78bfa","#fb923c","#2dd4bf","#fde047"];
-let CAL_MAP={};
-function getCol(c){ if(!(c in CAL_MAP)) CAL_MAP[c]=PAL[Object.keys(CAL_MAP).length%PAL.length]; return CAL_MAP[c]; }
-async function syncNow(force=false){
-  document.getElementById("stats").textContent=force?"⏳ Synchronisation Google en cours...":"⚡ Chargement instantané...";
-  const r=await fetch(force?"/api/events?force=1":"/api/events");
-  const j=await r.json(); DATA=j.events||[]; render();
-}
-function toggleFut(){ ONLY_FUT=!ONLY_FUT; document.getElementById("bfut").classList.toggle("primary",ONLY_FUT); render(); }
-function toggleDup(){ ONLY_DUP=!ONLY_DUP; document.getElementById("bdup").classList.toggle("active",ONLY_DUP); render(); }
-function sortBy(col){ if(SORT_COL===col) SORT_ASC=!SORT_ASC; else { SORT_COL=col; SORT_ASC=true; } DATA.sort((a,b)=>(a[col]||"").localeCompare(b[col]||"")*(SORT_ASC?1:-1)); render(); }
-function render(){
-  const q=document.getElementById("q").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const tb=document.getElementById("tb");
-  let html="", n=0, dupShown=0;
-  for(const e of DATA){
-    if(ONLY_FUT && (e.sort||"").slice(0,10) < TODAY) continue;
-    if(ONLY_DUP && !e.dup) continue;
-    const hay=(e.date+" "+e.time+" "+e.cal+" "+e.title+" "+e.details+" "+e.diag).toLowerCase();
-    if(q.length && !q.every(w=>hay.includes(w))) continue;
-    n++; if(e.dup) dupShown++;
-    html+=`<tr onclick="navigator.clipboard.writeText(this.innerText)" title="Cliquer pour copier" class="${e.dup?"dup":(e.rep?"rep":"")}"><td><b>${e.date}</b></td><td>${e.time}</td><td><span class="badge" style="background:${getCol(e.cal)};color:#0f172a">${e.cal}</span></td><td><b>${e.title}</b></td><td>${e.details}</td><td>${e.diag}</td></tr>`;
-  }
-  tb.innerHTML=html;
-  document.getElementById("stats").textContent=`📊 ${n} événement(s) affiché(s) sur ${DATA.length} au total`;
-  document.getElementById("al").textContent=dupShown?`🚨 ${dupShown} doublon(s) exact(s) dans cette vue !`:"✅ Aucun doublon exact dans cette vue";
-}
-async function openCfg(){
-  const d=document.getElementById("dlg"); if(d.open){ d.close(); return; }
-  const items=await (await fetch("/api/urls")).json();
-  document.getElementById("dlgTitle").textContent=`⚙️ Sous-agendas Google (.ics) — ${items.length} programmé${items.length>1?"s":""}`; const box=document.getElementById("ul"); box.innerHTML="";
-  items.forEach((it,i)=>{
-    const row=document.createElement("div"); row.className="card";
-    const sp=document.createElement("span"); sp.style.cssText="font-family:Noto Sans,sans-serif;color:#94a3b8;word-break:break-all;font-size:14px;font-style:normal";
-    sp.innerHTML=`<span style="color:${getCol(it.name)};font-weight:bold;font-style:normal">📅 ${it.name} (${it.count} év.)</span><br>🔒 ••••••••••••••••••••••••${it.url.slice(-6)}`;
-    const btns=document.createElement("div"); btns.style.cssText="display:flex;gap:6px;flex-shrink:0";
-    const b1=document.createElement("button"); b1.textContent="👁️";
-    b1.onclick=()=>{ sp.innerHTML=sp.innerHTML.includes("••")?`<span style="color:${getCol(it.name)};font-weight:bold;font-style:normal">📅 ${it.name}</span><br>${it.url}`:`<span style="color:${getCol(it.name)};font-weight:bold;font-style:normal">📅 ${it.name} (${it.count} év.)</span><br>🔒 ••••••••••••••••••••••••${it.url.slice(-6)}`; };
-    const b2=document.createElement("button"); b2.textContent="🗑️"; b2.style.background="#7f1d1d"; b2.onclick=()=>delU(i);
-    btns.append(b1,b2); row.append(sp,btns); box.append(row);
-  });
-  d.show();
-}
-async function addU(){
-  const u=document.getElementById("nu").value.trim(); if(!u) return;
-  const items=await (await fetch("/api/urls")).json();
-  const lines=items.map(x=>x.url);
-  if(!lines.includes(u)) lines.push(u);
-  await fetch("/api/urls",{method:"POST",body:lines.join("\n")});
-  document.getElementById("nu").value=""; syncNow(true);
-}
-async function delU(i){
-  const items=await (await fetch("/api/urls")).json();
-  const lines=items.map(x=>x.url);
-  lines.splice(i,1);
-  await fetch("/api/urls",{method:"POST",body:lines.join("\n")});
-  syncNow(true);
-}
-function toggleTheme(){ const l=document.body.classList.toggle("light"); localStorage.setItem("theme",l?"light":"dark"); document.getElementById("btheme").textContent=l?"🌙":"☀️"; }
-if(localStorage.getItem("theme")==="light"){ document.body.classList.add("light"); document.getElementById("btheme").textContent="🌙"; }
+let DATA=[],ONLY_DUP=false,ONLY_FUT=true,DISABLE_ALARMS=true,TOTAL_ALARMS=0,SORT_COL="sort",SORT_ASC=true,CAL_MAP={};
+const TODAY=new Date().toISOString().slice(0,10),PAL=["#38bdf8","#fbbf24","#34d399","#f472b6","#a78bfa","#fb923c","#2dd4bf","#fde047"];
+function getCol(c){if(!(c in CAL_MAP))CAL_MAP[c]=PAL[Object.keys(CAL_MAP).length%PAL.length];return CAL_MAP[c]}
+function updateAlarmBtn(){const b=document.getElementById("balarm");b.classList.toggle("muted",DISABLE_ALARMS);b.textContent=DISABLE_ALARMS?`🔕 Alarmes désactivées (${TOTAL_ALARMS})`:`🔔 Alarmes actives (${TOTAL_ALARMS})`}
+async function toggleAlarms(){DISABLE_ALARMS=!DISABLE_ALARMS;await fetch("/api/settings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({disable_alarms:DISABLE_ALARMS})});syncNow(false)}
+async function syncNow(f=false){const j=await(await fetch(f?"/api/events?force=1":"/api/events")).json();DATA=j.events||[];DISABLE_ALARMS=j.disable_alarms!==false;TOTAL_ALARMS=j.total_alarms||0;updateAlarmBtn();render()}
+function toggleFut(){ONLY_FUT=!ONLY_FUT;document.getElementById("bfut").classList.toggle("primary",ONLY_FUT);render()}
+function toggleDup(){ONLY_DUP=!ONLY_DUP;document.getElementById("bdup").classList.toggle("active",ONLY_DUP);render()}
+function sortBy(col){if(SORT_COL===col)SORT_ASC=!SORT_ASC;else{SORT_COL=col;SORT_ASC=true}DATA.sort((a,b)=>(a[col]||"").localeCompare(b[col]||"")*(SORT_ASC?1:-1));render()}
+function render(){const q=document.getElementById("q").value.trim().toLowerCase().split(/\s+/).filter(Boolean);let h="",n=0,d=0;for(const e of DATA){if(ONLY_FUT&&(e.sort||"").slice(0,10)<TODAY)continue;if(ONLY_DUP&&!e.dup)continue;if(q.length&&!q.every(w=>(e.date+" "+e.time+" "+e.cal+" "+e.title+" "+e.details+" "+e.diag).toLowerCase().includes(w)))continue;n++;if(e.dup)d++;h+=`<tr onclick="navigator.clipboard.writeText(this.innerText)" class="${e.dup?"dup":(e.rep?"rep":"")}"><td><b>${e.date}</b></td><td>${e.time}</td><td><span class="badge" style="background:${getCol(e.cal)};color:#0f172a">${e.cal}</span></td><td><b>${e.title}</b></td><td>${e.details}</td><td>${e.diag}</td></tr>`}document.getElementById("tb").innerHTML=h;document.getElementById("stats").textContent=`📊 ${n} événement(s) sur ${DATA.length}`;document.getElementById("al").textContent=d?`🚨 ${d} doublon(s) !`:"✅ Zéro doublon"}
+async function openCfg(){const d=document.getElementById("dlg");if(d.open){d.close();return}const items=await(await fetch("/api/urls")).json();document.getElementById("dlgTitle").textContent=`⚙️ Sous-agendas (.ics) — ${items.length}`;const box=document.getElementById("ul");box.innerHTML="";items.forEach((it,i)=>{const r=document.createElement("div");r.className="card";r.innerHTML=`<span><b style="color:${getCol(it.name)}">📅 ${it.name} (${it.count} év.)</b><br>🔒 ••••••${it.url.slice(-6)}</span><button style="background:#7f1d1d" onclick="delU(${i})">🗑️</button>`;box.append(r)});d.show()}
+async function addU(){const u=document.getElementById("nu").value.trim();if(!u)return;const l=(await(await fetch("/api/urls")).json()).map(x=>x.url);if(!l.includes(u))l.push(u);await fetch("/api/urls",{method:"POST",body:l.join("
+")});document.getElementById("nu").value="";syncNow(true)}
+async function delU(i){const l=(await(await fetch("/api/urls")).json()).map(x=>x.url);l.splice(i,1);await fetch("/api/urls",{method:"POST",body:l.join("
+")});syncNow(true)}
+function toggleTheme(){const l=document.body.classList.toggle("light");localStorage.setItem("theme",l?"light":"dark");document.getElementById("btheme").textContent=l?"🌙":"☀️"}
+if(localStorage.getItem("theme")==="light"){document.body.classList.add("light");document.getElementById("btheme").textContent="🌙"}
 syncNow(false);
 </script></body></html>
