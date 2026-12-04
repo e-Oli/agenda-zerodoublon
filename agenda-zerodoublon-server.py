@@ -315,17 +315,33 @@ def api_open_map():
 def api_geocode():
     raw = request.args.get("q", "").strip()
     if not raw: return jsonify([])
-    cleaned = re.sub(chr(34) + "[^" + chr(34) + "]+" + chr(34), "", raw).strip(" ,-")
-    cands = [raw, cleaned]
+    cleaned = re.sub(chr(34) + "[^" + chr(34) + "]+" + chr(34), "", raw)
+    cleaned = re.sub(r"([A-Za-zÀ-ÿ])(\d)", r" ", cleaned)
+    cleaned = re.sub(r",?\s*(Belgium|Belgique)\s*$", "", cleaned, flags=re.I).strip(" ,-")
+    cands = [cleaned, raw]
     if "," in cleaned: cands.append(cleaned.split(",")[-1].strip())
     for c in dict.fromkeys(x for x in cands if len(x) >= 3):
         try:
             q = urllib.request.quote(c)
-            req = urllib.request.Request(f"https://openstreetmap.org{q}", headers={"User-Agent": "AgendaZeroDoublon/1.0 (https://github.com)"})
-            res = json.loads(urllib.request.urlopen(req, timeout=8).read().decode("utf-8", "ignore"))
+            req = urllib.request.Request(f"https://openstreetmap.org{q}", headers={"User-Agent": "AgendaZeroDoublon/1.0"})
+            res = json.loads(urllib.request.urlopen(req, timeout=6).read().decode("utf-8", "ignore"))
             if res: return jsonify(res)
         except Exception:
             pass
+    try:
+        q = urllib.request.quote(cleaned)
+        req = urllib.request.Request(f"https://komoot.io{q}", headers={"User-Agent": "AgendaZeroDoublon/1.0"})
+        ph = json.loads(urllib.request.urlopen(req, timeout=6).read().decode("utf-8", "ignore")).get("features", [])
+        if ph:
+            out = []
+            for f in ph:
+                lon, lat = f["geometry"]["coordinates"]
+                pr = f.get("properties", {})
+                disp = ", ".join([x for x in [pr.get("name"), (pr.get("street","")+" "+pr.get("housenumber","")).strip(), (pr.get("postcode","")+" "+pr.get("city","")).strip()] if x])
+                out.append({"lat": str(lat), "lon": str(lon), "display_name": disp or cleaned, "address": {"road": pr.get("street",""), "house_number": pr.get("housenumber",""), "postcode": pr.get("postcode",""), "city": pr.get("city","")}})
+            return jsonify(out)
+    except Exception:
+        pass
     return jsonify([])
 
 if __name__ == "__main__": app.run(host="127.0.0.1", port=8765)
