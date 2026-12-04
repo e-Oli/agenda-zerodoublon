@@ -80,7 +80,7 @@ body.light dialog .card,body.light dialog details{background:#f8fafc!important;c
   <div style="display:flex;gap:12px;flex-wrap:wrap"><label style="width:170px;font-size:13px;color:#94a3b8">📅 Date<input id="evD" type="date" onchange="checkDupLive()" style="width:100%;margin-top:4px"></label><label style="width:130px;font-size:13px;color:#94a3b8">🕒 Début<input id="evH" type="time" onchange="autoEnd();checkDupLive()" style="width:100%;margin-top:4px"></label><label style="width:130px;font-size:13px;color:#94a3b8">🏁 Fin<input id="evHe" type="time" style="width:100%;margin-top:4px"></label></div>
   <label style="font-size:12px;color:#94a3b8">📍 Lieu (vérifier ou corriger l'adresse)
   <div style="display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap">
-    <div style="flex:1;min-width:220px;position:relative"><input id="evL" oninput="suggestAddr()" placeholder="Tape le début d'une adresse (ex. Grand Place Tournai)..." style="width:100%"><div id="addrSug" style="display:none;position:absolute;left:0;right:0;top:100%;z-index:30;background:#181b22;border:1px solid #38bdf8;border-radius:8px;max-height:190px;overflow-y:auto;box-shadow:0 10px 25px rgba(0,0,0,0.6)"></div></div>
+    <div style="flex:1;min-width:220px;position:relative"><input id="evL"  placeholder="Tape le début d'une adresse (ex. Grand Place Tournai)..." style="width:100%"><div id="addrSug" style="display:none;position:absolute;left:0;right:0;top:100%;z-index:30;background:#181b22;border:1px solid #38bdf8;border-radius:8px;max-height:190px;overflow-y:auto;box-shadow:0 10px 25px rgba(0,0,0,0.6)"></div></div>
     <button type="button" class="muted" title="Afficher la carte libre OpenStreetMap directement ici" onclick="showEmbeddedMap('osm')">🗺️ Carte OSM</button>
     <button type="button" class="primary" title="Afficher la carte Google Maps directement ici" onclick="showEmbeddedMap('gmaps')">📍 Carte Google</button>
   </div>
@@ -130,7 +130,7 @@ function pickAddr(addr,lat,lon){
   fr.src=`/api/geocode?q={lon-d},${lat-d},${lon+d},${lat+d}&layer=mapnik&marker=${lat},${lon}`;
 }
 async function showEmbeddedMap(srv){
-  const raw=document.getElementById("evL").value.trim()||"Tournai, Belgique";
+  const raw=(document.getElementById("evL").value.trim()||"Tournai, Belgique").replace(/"[^"]+"/g,"").replace(/([A-Za-zÀ-ÿ])(\d)/g,"$1 $2").trim();
   const wrap=document.getElementById("mapWrap"),fr=document.getElementById("mapFrame"),st=document.getElementById("mapStatus");
   wrap.style.display="block";
   if(srv==="gmaps"){
@@ -138,18 +138,8 @@ async function showEmbeddedMap(srv){
     fr.src="https://google.com"+encodeURIComponent(raw)+"&output=embed";
     return;
   }
-  st.textContent="⏳ Recherche OpenStreetMap...";
-  try{
-    const r=await(await fetch("/api/geocode?q="+encodeURIComponent(raw))).json();
-    if(r&&r.length){
-      const lat=parseFloat(r[0].lat),lon=parseFloat(r[0].lon),d=0.008;
-      st.textContent="🗺️ OSM : "+r[0].display_name.slice(0,65);
-      fr.src=`/api/geocode?q={lon-d},${lat-d},${lon+d},${lat+d}&layer=mapnik&marker=${lat},${lon}`;
-    }else{
-      st.textContent="⚠️ Adresse introuvable sur OSM — essai avec la ville...";
-      fr.src="/api/geocode?q=";
-    }
-  }catch(e){st.textContent="❌ Erreur réseau OSM"}
+  st.textContent="🗺️ OpenStreetMap : "+raw;
+  fr.src="https://openstreetmap.org"+encodeURIComponent(raw);
 }
 function autoGrow(el){el.style.height="auto";el.style.height=Math.min(el.scrollHeight+4,window.innerHeight*0.52)+"px"}
 function autoEnd(){const h=document.getElementById("evH").value,he=document.getElementById("evHe");if(h&&!he.value){const [hh,mm]=h.split(":").map(Number);he.value=String((hh+1)%24).padStart(2,"0")+":"+String(mm).padStart(2,"0")}}
