@@ -148,7 +148,7 @@ async function pasteAddr(){
 function openGoogleMaps(){
   const raw=document.getElementById("evL").value.trim()||"Tournai, Belgique";
   if(navigator.clipboard) navigator.clipboard.writeText(raw).catch(()=>{});
-  document.getElementById("evSt").textContent="🌍 Ouverture Google Maps (adresse copiée : "+raw+")";
+  document.getElementById("evSt").textContent="🌍 Google Maps ouvert (adresse copiée : "+raw+")";
   const url=["https:","","https://google.com","maps"].join(String.fromCharCode(47));
   window.open(url,"_blank","noopener,noreferrer");
 }
