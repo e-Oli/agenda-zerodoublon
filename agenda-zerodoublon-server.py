@@ -178,4 +178,62 @@ def api_urls():
         res.append({"url": u, "name": name, "count": cnt, "enabled": u not in c["disabled_urls"]})
     return jsonify(res)
 
+
+@app.route("/api/google-status")
+def google_status():
+    return jsonify({"has_creds": os.path.exists(os.path.join(CONF, "credentials.json")), "connected": os.path.exists(os.path.join(CONF, "token.json"))})
+
+@app.route("/api/google-auth", methods=["POST"])
+def google_auth():
+    try:
+        from google_auth_oauthlib.flow import InstalledAppFlow
+        cf, tf = os.path.join(CONF, "credentials.json"), os.path.join(CONF, "token.json")
+        if not os.path.exists(cf): return jsonify({"ok": False, "err": "credentials.json manquant"})
+        flow = InstalledAppFlow.from_client_secrets_file(cf, ["https://googleapis.com"])
+        msg = "<html><body style=font-family:sans-serif;text-align:center;padding:60px;background:#12141a;color:#34d399><h2>✅ Connexion Google réussie !</h2><p style=color:#94a3b8>Fermeture automatique...</p><script>setTimeout(()=>window.close(),1000)</script></body></html>"
+        creds = flow.run_local_server(port=0, success_message=msg)
+        open(tf, "w").write(creds.to_json())
+        return jsonify({"ok": True})
+    except Exception as e:
+        return jsonify({"ok": False, "err": str(e)})
+
+@app.route("/api/google-clean", methods=["POST"])
+def google_clean():
+    global MEM_CACHE, MEM_GZ
+    try:
+        from google.oauth2.credentials import Credentials
+        from google.auth.transport.requests import Request
+        from googleapiclient.discovery import build
+        tf = os.path.join(CONF, "token.json")
+        if not os.path.exists(tf): return jsonify({"ok": False, "err": "Non connecté"})
+        creds = Credentials.from_authorized_user_file(tf, ["https://googleapis.com"])
+        if creds.expired and creds.refresh_token:
+            creds.refresh(Request()); open(tf, "w").write(creds.to_json())
+        svc = build("calendar", "v3", credentials=creds)
+        seen_by_dt, d_dup, d_al = defaultdict(list), 0, 0
+        for cal in svc.calendarList().list().execute().get("items", []):
+            if cal.get("accessRole") not in ("owner", "writer"): continue
+            cid = cal["id"]
+            if cal.get("defaultReminders"): svc.calendarList().patch(calendarId=cid, body={"defaultReminders": []}).execute()
+            pt = None
+            while True:
+                res = svc.events().list(calendarId=cid, singleEvents=False, maxResults=250, pageToken=pt).execute()
+                for ev in res.get("items", []):
+                    if ev.get("status") == "cancelled": continue
+                    st = ev.get("start", {}).get("dateTime") or ev.get("start", {}).get("date") or ""
+                    dt_k, nm = st[:16], norm(ev.get("summary", ""))
+                    if any(nm == s or (abs(len(nm)-len(s)) <= 5 and nm[:4] == s[:4] and SequenceMatcher(None, nm, s).ratio() >= 0.88) for s in seen_by_dt[dt_k]):
+                        svc.events().delete(calendarId=cid, eventId=ev["id"]).execute(); d_dup += 1; continue
+                    seen_by_dt[dt_k].append(nm)
+                    rem = ev.get("reminders", {})
+                    if not rem.get("useDefault", True) or rem.get("overrides"):
+                        svc.events().patch(calendarId=cid, eventId=ev["id"], body={"reminders": {"useDefault": False, "overrides": []}}).execute(); d_al += 1
+                pt = res.get("nextPageToken")
+                if not pt: break
+        MEM_CACHE = None; MEM_GZ = None
+        if os.path.exists(PARSED_F): os.remove(PARSED_F)
+        return jsonify({"ok": True, "deleted_dups": d_dup, "cleared_alarms": d_al})
+    except Exception as e:
+        return jsonify({"ok": False, "err": str(e)})
+
 if __name__ == "__main__": app.run(host="127.0.0.1", port=8765)
