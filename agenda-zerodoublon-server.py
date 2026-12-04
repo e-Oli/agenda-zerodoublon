@@ -170,11 +170,8 @@ def api_urls():
     res = []
     for i, u in enumerate(urls):
         cf = os.path.join(CACHE, f"cal_{i}.ics"); name, cnt = f"Sous-agenda #{i+1}", 0
-        if not os.path.exists(cf): dl((i, u))
         if os.path.exists(cf):
-            raw = open(cf, "rb").read().replace(b"
- ", b"").replace(b"
- ", b"")
+            raw = open(cf, "rb").read()
             m = re.search(br"X-WR-CALNAME[^:]*:(.+)", raw)
             if m: name = m.group(1).decode("utf-8", "ignore").strip()
             cnt = raw.count(b"BEGIN:VEVENT")
