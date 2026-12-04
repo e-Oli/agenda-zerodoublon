@@ -31,18 +31,20 @@ body.light td{border-bottom:1px solid #e2e8f0;color:#1e293b}body.light dialog{ba
 <div class="bar"><span id="stats">Chargement...</span><span id="al" class="alert"></span></div>
 <table><thead><tr><th onclick="sortBy('sort')">Date ↕</th><th onclick="sortBy('time')">Heure ↕</th><th onclick="sortBy('cal')">Agenda ↕</th><th onclick="sortBy('title')">Activité ↕</th><th>Lieu / Détails</th><th onclick="sortBy('diag')">Diagnostic ↕</th></tr></thead><tbody id="tb"></tbody></table>
 <dialog id="dlg"><h3 id="dlgTitle" style="margin-top:0;color:#38bdf8">⚙️ Gestion des Sources, Flux & Fichiers (.ics)</h3>
-<div class="box-tool"><div style="font-weight:bold;color:#34d399;margin-bottom:6px">🔕 Flux unifié ZéroDoublon &amp; sans alarmes (Betterbird / autres agendas)</div>
-<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><code style="background:#12141a;color:#38bdf8;padding:7px 10px;border-radius:6px">http://localhost:8765/agenda-unifie.ics</code>
-<button onclick="navigator.clipboard.writeText(location.origin+'/agenda-unifie.ics');this.textContent='✅ Copié !'">📋 Copier</button>
-<a href="/agenda-unifie.ics" download="agenda-zerodoublon.ics"><button type="button" class="primary">⬇️ Télécharger .ics</button></a></div>
-<form action="/api/clean-ics" method="post" enctype="multipart/form-data" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid #334155;padding-top:10px">
-<span style="font-size:13px;color:#94a3b8">Nettoyer un .ics local :</span><input type="file" name="file" accept=".ics" required style="padding:6px;min-width:190px">
-<button type="submit" class="muted">✨ Supprimer doublons + alarmes</button></form></div>
 <div style="display:flex;gap:8px;margin:12px 0;flex-wrap:wrap"><input id="nu" type="text" style="-webkit-text-security:disc" placeholder="Coller une URL iCal (https://...)...">
 <button class="primary" onclick="addU()">+ Ajouter</button>
 <button onclick="toggleAllUrls(false)" style="background:#7f1d1d">⏸️ Tout désactiver</button>
 <button onclick="toggleAllUrls(true)" class="muted">▶️ Tout activer</button></div>
 <div id="ul" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(390px,1fr));gap:10px;max-height:46vh;overflow-y:auto"></div>
+<details style="margin-top:14px;background:rgba(15,23,42,0.5);border:1px solid #334155;border-radius:8px;padding:10px 12px">
+<summary style="cursor:pointer;font-weight:bold;color:#34d399;font-size:13px">📤 Exporter ou synchroniser avec un autre logiciel (Betterbird, Thunderbird, fichier .ics...)</summary>
+<div style="margin-top:10px;font-size:12px;color:#94a3b8">Lien interne local (aucune donnée envoyée en ligne) :</div>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 10px"><code style="background:#12141a;color:#38bdf8;padding:6px 10px;border-radius:6px">http://localhost:8765/agenda-unifie.ics</code>
+<button onclick="navigator.clipboard.writeText(location.origin+'/agenda-unifie.ics');this.textContent='✅ Copié !'">📋 Copier le lien</button>
+<a href="/agenda-unifie.ics" download="agenda-zerodoublon.ics"><button type="button" class="primary">⬇️ Télécharger .ics</button></a></div>
+<form action="/api/clean-ics" method="post" enctype="multipart/form-data" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid #334155;padding-top:10px">
+<span style="font-size:13px;color:#94a3b8">Nettoyer un fichier .ics local :</span><input type="file" name="file" accept=".ics" required style="padding:6px;min-width:190px">
+<button type="submit" class="muted">✨ Supprimer doublons + alarmes</button></form></details>
 <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><div> <button onclick="document.getElementById('dlg').close();syncNow(true)">🔄 Recharger depuis Internet</button> <button onclick="openHist()">📜 Historique</button> <button id="btheme" onclick="toggleTheme()">☀️ Thème clair</button></div><button class="primary" onclick="openCfg()">Fermer</button></div></dialog>
 <dialog id="hdlg"><h3 style="margin-top:0;color:#38bdf8">📜 Historique des nettoyages effectués</h3><div id="hlist" style="max-height:55vh;overflow-y:auto;display:flex;flex-direction:column;gap:10px"></div><div style="text-align:right;margin-top:12px"><button onclick="document.getElementById('hdlg').close()">Fermer</button></div></dialog>
 <dialog id="cdlg" style="max-width:460px"><h3 style="margin-top:0;color:#38bdf8">🧹 Que souhaitez-vous nettoyer ?</h3>
