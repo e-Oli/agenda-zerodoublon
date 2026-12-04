@@ -1,3 +1,4 @@
+import shutil
 #!/usr/bin/env python3
 __authors__ = "e-Oli & Gemini (Google)"
 import os, re, io, gzip, json, html, time, urllib.request
