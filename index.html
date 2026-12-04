@@ -94,12 +94,7 @@ body.light dialog .card,body.light dialog details{background:#f8fafc!important;c
     <button type="button" title="Calculer un itinéraire libre vers ce lieu" onclick="showEmbeddedMap('route')">🧭 Itinéraire</button>
   </div>
 </label>
-<div id="mapWrap" style="display:none;position:relative;border:1px solid #38bdf8;border-radius:10px;overflow:hidden;height:210px;background:#0f172a">
-  <button type="button" onclick="document.getElementById('mapWrap').style.display='none'" style="position:absolute;top:8px;right:8px;z-index:5;padding:4px 10px;background:#181b22;color:#fff;border:1px solid #38bdf8">✕ Fermer carte</button>
-  <div id="mapStatus" style="position:absolute;top:8px;left:8px;z-index:5;padding:4px 10px;background:rgba(24,27,34,0.88);color:#38bdf8;border-radius:6px;font-size:12px"></div>
-  <iframe id="mapFrame" style="width:100%;height:100%;border:0" loading="lazy"></iframe>
-</div>
-  <label style="font-size:12px;color:#94a3b8">Description / Notes<textarea id="evDesc" lang="fr" spellcheck="true" lang="fr" spellcheck="true" oninput="autoGrow(this)" style="width:100%;margin-top:4px;padding:10px;font-family:inherit;line-height:1.5;resize:vertical;min-height:76px;max-height:52vh"></textarea></label>
+<label style="font-size:12px;color:#94a3b8">Description / Notes<textarea id="evDesc" lang="fr" spellcheck="true" lang="fr" spellcheck="true" oninput="autoGrow(this)" style="width:100%;margin-top:4px;padding:10px;font-family:inherit;line-height:1.5;resize:vertical;min-height:76px;max-height:52vh"></textarea></label>
   <div id="evDupWarn" style="display:none;background:rgba(245,158,11,0.18);border:1px solid #f59e0b;color:#fbbf24;padding:10px;border-radius:8px;font-size:13px"></div>
   <div id="evSt" style="font-size:13px;color:#34d399"></div>
 </div>
@@ -133,10 +128,7 @@ function suggestAddr(){
 function pickAddr(addr,lat,lon){
   document.getElementById("evL").value=addr;
   document.getElementById("addrSug").style.display="none";
-  const wrap=document.getElementById("mapWrap"),fr=document.getElementById("mapFrame"),st=document.getElementById("mapStatus"),d=0.005;
-  wrap.style.display="block";
-  st.textContent="✅ Adresse validée : "+addr;
-  fr.src=`/api/geocode?q={lon-d},${lat-d},${lon+d},${lat+d}&layer=mapnik&marker=${lat},${lon}`;
+  window.open("https://google.com"+encodeURIComponent(raw),"gmap_win",pop);
 }
 function formatAddr(s){
   if(!s)return "";
@@ -160,10 +152,7 @@ function showEmbeddedMap(srv){
     window.open("https://openstreetmap.org?"+rQ,"osm_route",pop);
     return;
   }
-  const wrap=document.getElementById("mapWrap"),fr=document.getElementById("mapFrame"),st=document.getElementById("mapStatus");
-  wrap.style.display="block";
-  st.textContent="📍 Carte : "+raw;
-  fr.src="https://google.com"+encodeURIComponent(raw)+"&output=embed";
+  window.open("https://google.com"+encodeURIComponent(raw),"gmap_win",pop);
 }
 function autoGrow(el){el.style.height="auto";el.style.height=Math.min(el.scrollHeight+4,window.innerHeight*0.52)+"px"}
 function autoEnd(){const h=document.getElementById("evH").value,he=document.getElementById("evHe");if(h&&!he.value){const [hh,mm]=h.split(":").map(Number);he.value=String((hh+1)%24).padStart(2,"0")+":"+String(mm).padStart(2,"0")}}
