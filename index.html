@@ -81,8 +81,8 @@ body.light dialog .card,body.light dialog details{background:#f8fafc!important;c
   <label style="font-size:12px;color:#94a3b8">📍 Lieu (vérifier ou corriger l'adresse)
   <div style="display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap">
     <input id="evL" oninput="syncMapLinks()" placeholder="Ex. Grand-Place, 7500 Tournai" style="flex:1;min-width:220px">
-    <a id="lnkOsm" href="#" target="_blank" rel="noopener"><button type="button" title="Vérifier l'adresse sur OpenStreetMap (carte libre)">🗺️ OSM</button></a>
-    <a id="lnkGmap" href="#" target="_blank" rel="noopener"><button type="button" class="primary" title="Ouvrir l'adresse dans Google Maps">📍 Google Maps</button></a>
+    <button type="button" title="Vérifier l'adresse sur OpenStreetMap (carte libre)" onclick="openMap('osm')">🗺️ OSM</button>
+    <button type="button" class="primary" title="Ouvrir l'adresse dans Google Maps" onclick="openMap('gmaps')">📍 Google Maps</button>
   </div>
 </label>
   <label style="font-size:12px;color:#94a3b8">Description / Notes<textarea id="evDesc" oninput="autoGrow(this)" style="width:100%;margin-top:4px;padding:10px;font-family:inherit;line-height:1.5;resize:vertical;min-height:76px;max-height:52vh"></textarea></label>
@@ -98,7 +98,7 @@ body.light dialog .card,body.light dialog details{background:#f8fafc!important;c
 let IS_NEW_EV=false;
 function normTxt(s){return (s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim()}
 function syncMapLinks(){const q=encodeURIComponent(document.getElementById("evL").value.trim()||"Tournai");document.getElementById("lnkOsm").href="https://openstreetmap.org"+q;document.getElementById("lnkGmap").href="https://google.com"+q}
-function openMap(srv){const q=encodeURIComponent(document.getElementById("evL").value.trim());if(!q)return;window.open(srv==="osm"?"https://openstreetmap.org"+q:"https://google.com"+q,"_blank")}
+function openMap(srv){const q=encodeURIComponent(document.getElementById("evL").value.trim()||"Tournai");fetch(`/api/open-map?srv=${srv}&q=${q}`)}
 function autoGrow(el){el.style.height="auto";el.style.height=Math.min(el.scrollHeight+4,window.innerHeight*0.52)+"px"}
 function autoEnd(){const h=document.getElementById("evH").value,he=document.getElementById("evHe");if(h&&!he.value){const [hh,mm]=h.split(":").map(Number);he.value=String((hh+1)%24).padStart(2,"0")+":"+String(mm).padStart(2,"0")}}
 function checkDupLive(){

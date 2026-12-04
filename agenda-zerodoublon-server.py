@@ -1,3 +1,4 @@
+import webbrowser
 #!/usr/bin/env python3
 __authors__ = "e-Oli & Gemini (Google)"
 import os, re, io, gzip, json, html, time, urllib.request
@@ -301,5 +302,12 @@ def api_event_create():
         return jsonify({"ok": True})
     except Exception as e:
         return jsonify({"ok": False, "err": str(e)})
+
+@app.route("/api/open-map")
+def api_open_map():
+    srv_t, q = request.args.get("srv", "osm"), urllib.parse.quote(request.args.get("q", "").strip() or "Tournai")
+    url = f"https://openstreetmap.org{q}" if srv_t == "osm" else f"https://google.com{q}"
+    webbrowser.open_new_tab(url)
+    return jsonify({"ok": True})
 
 if __name__ == "__main__": app.run(host="127.0.0.1", port=8765)
