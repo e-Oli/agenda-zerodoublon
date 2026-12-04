@@ -154,18 +154,18 @@ function showEmbeddedMap(mode){
   if(MAP_PROV==="osm"){
     if(mode==="route"){
       const rQ=new URLSearchParams({to:raw}).toString();
-      window.open("https://openstreetmap.org?"+rQ,"osm_route",pop);
+      window.open("https://www.openstreetmap.org/directions?"+rQ,"osm_route",pop);
     }else{
       const osmQ=new URLSearchParams({query:raw,zoom:"18"}).toString();
-      window.open("https://openstreetmap.org?"+osmQ,"osm_win",pop);
+      window.open("https://www.openstreetmap.org/search?"+osmQ,"osm_win",pop);
     }
     return;
   }
   if(mode==="route"){
-    window.open("https://google.com"+encodeURIComponent(raw),"gmap_route",pop);
+    window.open("https://https://google.com/maps/dir/?api=1&destination="+encodeURIComponent(raw),"gmap_route",pop);
     return;
   }
-  window.open("https://google.com"+encodeURIComponent(raw),"gmap_win",pop);
+  window.open("https://https://google.com/maps/search/?api=1&query="+encodeURIComponent(raw),"gmap_win",pop);
 }
 function autoGrow(el){el.style.height="auto";el.style.height=Math.min(el.scrollHeight+4,window.innerHeight*0.52)+"px"}
 function autoEnd(){const h=document.getElementById("evH").value,he=document.getElementById("evHe");if(h&&!he.value){const [hh,mm]=h.split(":").map(Number);he.value=String((hh+1)%24).padStart(2,"0")+":"+String(mm).padStart(2,"0")}}
