@@ -33,6 +33,9 @@ def dl(a):
     except Exception:
         return open(cf, "rb").read() if os.path.exists(cf) else b""
 
+@app.route("/icon.png")
+def icon(): return send_file("/home/e-oli/.local/share/icons/hicolor/256x256/apps/agenda-zerodoublon.png")
+
 @app.route("/")
 def index(): return send_file(HTML)
 
