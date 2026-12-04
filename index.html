@@ -30,7 +30,7 @@ body.light td{border-bottom:1px solid #e2e8f0;color:#1e293b}body.light dialog{ba
   <button title="Gérer les sous-agendas (.ics), l'export unifié, l'historique et le thème" onclick="openCfg()">⚙️ Options</button>
 </div>
 <div class="bar"><span id="stats">Chargement...</span><span id="al" class="alert"></span></div>
-<div style="overflow:auto;max-height:calc(100vh - 165px);margin-top:8px"><table style="margin-top:0"><thead><tr><th onclick="sortBy('sort')">📅 Date ↕</th><th onclick="sortBy('time')">🕒 Heure ↕</th><th onclick="sortBy('cal')">📂 Agenda ↕</th><th onclick="sortBy('title')">📌 Activité ↕</th><th onclick="sortBy('loc')">📍 Lieu ↕</th><th>📝 Détails</th><th onclick="sortBy('diag')">🩺 État ↕</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div style="overflow:auto;max-height:calc(100vh - 148px);margin-top:8px"><table style="margin-top:0"><thead><tr><th onclick="sortBy('sort')">📅 Date ↕</th><th onclick="sortBy('time')">🕒 Heure ↕</th><th onclick="sortBy('cal')">📂 Agenda ↕</th><th onclick="sortBy('title')">📌 Activité ↕</th><th onclick="sortBy('loc')">📍 Lieu ↕</th><th>📝 Détails</th><th onclick="sortBy('diag')">🩺 État ↕</th></tr></thead><tbody id="tb"></tbody></table></div>
 <dialog id="dlg"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 id="dlgTitle" style="margin:0;color:#38bdf8">⚙️ Gestion des Sources, Flux & Fichiers (.ics)</h3><button style="padding:4px 10px;background:transparent;font-size:18px" title="Fermer" onclick="openCfg()">✕</button></div>
 <div style="display:flex;gap:8px;margin:12px 0;flex-wrap:wrap"><input id="nu" type="text" style="-webkit-text-security:disc" placeholder="Coller une URL iCal (https://...)...">
 <button class="primary" onclick="addU()">+ Ajouter</button>
