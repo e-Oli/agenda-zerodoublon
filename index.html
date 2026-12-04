@@ -35,7 +35,7 @@ dialog::backdrop{background:rgba(0,0,0,0.7)}
     <button class="primary" onclick="addU()">+ Ajouter</button>
   </div>
   <div id="ul" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(390px,1fr));gap:10px;max-height:calc(100vh - 180px);overflow-y:auto"></div>
-  <div style="text-align:right;margin-top:14px"><button onclick="document.getElementById(\x27dlg\x27).close()">Fermer</button></div>
+  <div style="text-align:right;margin-top:14px"><button onclick="openCfg()">Fermer</button></div>
 </dialog>
 <script>
 let DATA=[], ONLY_DUP=false, ONLY_FUT=true, SORT_COL="sort", SORT_ASC=true;
