@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 __authors__ = "e-Oli & Gemini (Google)"
 __license__ = "MIT"
+__story__ = "Co-créé en 1h16 (42 versions) le 04/12/2026 par e-Oli & Gemini"
 import os, re, html, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, date
