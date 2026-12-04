@@ -1,3 +1,4 @@
+import ssl
 import subprocess
 import webbrowser
 #!/usr/bin/env python3
@@ -324,14 +325,14 @@ def api_geocode():
         try:
             q = urllib.request.quote(c)
             req = urllib.request.Request(f"https://openstreetmap.org{q}", headers={"User-Agent": "AgendaZeroDoublon/1.0"})
-            res = json.loads(urllib.request.urlopen(req, timeout=6).read().decode("utf-8", "ignore"))
+            res = json.loads(urllib.request.urlopen(req, timeout=6, context=ssl._create_unverified_context()).read().decode("utf-8", "ignore"))
             if res: return jsonify(res)
         except Exception:
             pass
     try:
         q = urllib.request.quote(cleaned)
         req = urllib.request.Request(f"https://komoot.io{q}", headers={"User-Agent": "AgendaZeroDoublon/1.0"})
-        ph = json.loads(urllib.request.urlopen(req, timeout=6).read().decode("utf-8", "ignore")).get("features", [])
+        ph = json.loads(urllib.request.urlopen(req, timeout=6, context=ssl._create_unverified_context()).read().decode("utf-8", "ignore")).get("features", [])
         if ph:
             out = []
             for f in ph:
