@@ -27,7 +27,7 @@ def dl(a):
     i, u = a
     cf = os.path.join(CACHE, f"cal_{i}.ics")
     try:
-        d = urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=8).read()
+        d = urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=12).read()
         open(cf, "wb").write(d)
         return d
     except Exception:
