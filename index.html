@@ -148,24 +148,26 @@ async function pasteAddr(){
 }
 let MAP_PROV="gmaps";
 async function setMapProv(v){MAP_PROV=v;await fetch("/api/settings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({map_provider:v})})}
+function openExtUrl(u){
+  const a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noreferrer";document.body.appendChild(a);a.click();a.remove();
+}
 function showEmbeddedMap(mode){
   const raw=extractStreetAddr(document.getElementById("evL").value.trim()||"Tournai, Belgique");
-  const pop="popup=yes,width=1180,height=780,left=140,top=90,resizable=yes,scrollbars=yes";
   if(MAP_PROV==="osm"){
     if(mode==="route"){
       const rQ=new URLSearchParams({to:raw}).toString();
-      window.open("https://www.openstreetmap.org/directions?"+rQ,"osm_route",pop);
+      openExtUrl("https://www.openstreetmap.org/directions?"+rQ);
     }else{
       const osmQ=new URLSearchParams({query:raw,zoom:"18"}).toString();
-      window.open("https://www.openstreetmap.org/search?"+osmQ,"osm_win",pop);
+      openExtUrl("https://www.openstreetmap.org/search?"+osmQ);
     }
     return;
   }
   if(mode==="route"){
-    window.open("https://https://google.com/maps/dir/?api=1&destination="+encodeURIComponent(raw),"gmap_route",pop);
+    openExtUrl("https://https://google.com/maps/dir/?api=1&destination="+encodeURIComponent(raw));
     return;
   }
-  window.open("https://https://google.com/maps/search/?api=1&query="+encodeURIComponent(raw),"gmap_win",pop);
+  openExtUrl("https://https://google.com/maps/search/?api=1&query="+encodeURIComponent(raw));
 }
 function autoGrow(el){el.style.height="auto";el.style.height=Math.min(el.scrollHeight+4,window.innerHeight*0.52)+"px"}
 function autoEnd(){const h=document.getElementById("evH").value,he=document.getElementById("evHe");if(h&&!he.value){const [hh,mm]=h.split(":").map(Number);he.value=String((hh+1)%24).padStart(2,"0")+":"+String(mm).padStart(2,"0")}}
