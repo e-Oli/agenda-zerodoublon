@@ -12,7 +12,7 @@ app = Flask(__name__)
 CONF = os.path.expanduser("~/.config/agenda-zerodoublon")
 URLS, SETTINGS, CACHE, HTML = [os.path.join(CONF, x) for x in ("urls.txt", "settings.json", "cache", "index.html")]
 os.makedirs(CACHE, exist_ok=True)
-MEM_CACHE = None
+MEM_CACHE = None; PARSED_F = os.path.join(CONF, "parsed_cache.json")
 
 def cfg():
     try: d = json.load(open(SETTINGS, encoding="utf-8"))
@@ -55,15 +55,19 @@ def api_settings():
     if request.method == "POST":
         b = request.get_json(silent=True) or {}
         if "disable_alarms" in b: c["disable_alarms"] = bool(b["disable_alarms"])
-        MEM_CACHE = None
+        MEM_CACHE = None; os.path.exists(PARSED_F) and os.remove(PARSED_F)
         if "disabled_urls" in b: c["disabled_urls"] = list(b["disabled_urls"])
-        MEM_CACHE = None
+        MEM_CACHE = None; os.path.exists(PARSED_F) and os.remove(PARSED_F)
         save_cfg(c)
     return jsonify(c)
 @app.route("/api/events")
 def events():
     global MEM_CACHE
-    if MEM_CACHE is not None and request.args.get("force") != "1": return jsonify(MEM_CACHE)
+    if request.args.get("force") != "1":
+        if MEM_CACHE is not None: return jsonify(MEM_CACHE)
+        if os.path.exists(PARSED_F):
+            MEM_CACHE = json.load(open(PARSED_F, encoding="utf-8"))
+            return jsonify(MEM_CACHE)
     c = cfg(); dis_al, dis_u = c["disable_alarms"], set(c["disabled_urls"])
     urls = list(dict.fromkeys([u.strip() for u in open(URLS, errors="ignore") if u.strip().startswith("http")])) if os.path.exists(URLS) else []
     if request.args.get("force") == "1" and urls:
@@ -107,6 +111,7 @@ def events():
             e["diag"] = (e["diag"] + " • " + at).strip(" •")
     evs.sort(key=lambda x: x["sort"])
     MEM_CACHE = {"events": evs, "disable_alarms": dis_al, "total_alarms": tot_al}
+    json.dump(MEM_CACHE, open(PARSED_F, "w", encoding="utf-8"))
     return jsonify(MEM_CACHE)
 @app.route("/agenda-unifie.ics")
 def unified_ics():
@@ -150,7 +155,7 @@ def api_urls():
     c = cfg()
     if request.method == "POST":
         open(URLS, "w", encoding="utf-8").write(request.get_data(as_text=True).strip() + chr(10))
-        MEM_CACHE = None
+        MEM_CACHE = None; os.path.exists(PARSED_F) and os.remove(PARSED_F)
     for f in os.listdir(CACHE): os.remove(os.path.join(CACHE, f))
     return "OK"
     urls = [u.strip() for u in open(URLS, encoding="utf-8", errors="ignore") if u.strip().startswith("http")] if os.path.exists(URLS) else []
