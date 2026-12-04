@@ -143,6 +143,10 @@ async function showEmbeddedMap(srv){
   st.textContent="🗺️ OpenStreetMap : "+raw;
   fr.src="https://openstreetmap.org"+encodeURIComponent(raw);
 }
+function formatAddr(s){
+  if(!s)return "";
+  return s.replace(/"([^"]+)"\s*/g,"$1, ").replace(/([A-Za-zÀ-ÿ])(\d)/g,"$1 $2").replace(/(\d)([A-Za-zÀ-ÿ]{2,})/g,"$1 $2").replace(/(de|du|des|au|aux|à|a|le|la|les)(l')/gi,"$1 $2").replace(/\s+,/g,",").replace(/,\s*,/g,",").replace(/\s{2,}/g," ").trim();
+}
 function autoGrow(el){el.style.height="auto";el.style.height=Math.min(el.scrollHeight+4,window.innerHeight*0.52)+"px"}
 function autoEnd(){const h=document.getElementById("evH").value,he=document.getElementById("evHe");if(h&&!he.value){const [hh,mm]=h.split(":").map(Number);he.value=String((hh+1)%24).padStart(2,"0")+":"+String(mm).padStart(2,"0")}}
 function checkDupLive(){
@@ -165,7 +169,7 @@ function openEv(i){
   CUR_EV=CUR_LIST[i];if(!CUR_EV)return;IS_NEW_EV=false;
   document.getElementById("evCalSel").style.display="none";document.getElementById("evDelBtn").style.display="inline-block";document.getElementById("evDupWarn").style.display="none";
   document.getElementById("evCal").textContent="✏️ "+CUR_EV.cal;
-  document.getElementById("evT").value=CUR_EV.title||"";document.getElementById("evD").value=(CUR_EV.sort||"").slice(0,10);const pts=(CUR_EV.time||"").split(" – ");document.getElementById("evH").value=CUR_EV.time==="Journée"?"":(pts[0]||"");document.getElementById("evHe").value=pts[1]||"";if(pts[0]&&!pts[1])autoEnd();document.getElementById("evL").value=CUR_EV.loc||"";document.getElementById("evDesc").value=CUR_EV.desc||"";document.getElementById("evSt").textContent="";
+  document.getElementById("evT").value=CUR_EV.title||"";document.getElementById("evD").value=(CUR_EV.sort||"").slice(0,10);const pts=(CUR_EV.time||"").split(" – ");document.getElementById("evH").value=CUR_EV.time==="Journée"?"":(pts[0]||"");document.getElementById("evHe").value=pts[1]||"";if(pts[0]&&!pts[1])autoEnd();document.getElementById("evL").value=formatAddr(CUR_EV.loc||"");document.getElementById("evDesc").value=CUR_EV.desc||"";document.getElementById("evSt").textContent="";
   document.getElementById("mapWrap").style.display="none";document.getElementById("addrSug").style.display="none";document.getElementById("evdlg").showModal();autoGrow(document.getElementById("evDesc"));
 }
 async function saveEv(action){
