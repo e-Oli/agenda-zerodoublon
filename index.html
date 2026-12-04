@@ -27,6 +27,9 @@ body.light dialog .card,body.light dialog details{background:#f8fafc!important;c
 ::selection,input::selection,textarea::selection{background:#0284c7!important;color:#ffffff!important}
 
 #evdlg[open]{width:580px!important;max-width:92vw!important;top:28px!important;padding:16px!important;max-height:92vh;overflow-y:auto}
+
+::selection,input::selection,textarea::selection{background:#0284c7!important;color:#ffffff!important}
+#evdlg[open]{width:580px!important;max-width:92vw!important;top:28px!important;padding:16px!important;max-height:92vh;overflow-y:auto}
 </style></head><body>
 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
   <div style="display:flex;align-items:center;gap:12px"><img src="/icon.png" style="width:44px;height:44px;border-radius:11px">
@@ -34,7 +37,7 @@ body.light dialog .card,body.light dialog details{background:#f8fafc!important;c
     <div style="font-size:12px;color:#94a3b8">Tes agendas sont fusionnés sans doublons et sans alarmes — prêts pour ton appli d'agenda ou Google.</div></div></div>
   <div style="text-align:right"><div id="clock" style="font-size:15px;font-weight:bold;color:#38bdf8"></div><div style="font-size:11px;color:#64748b">✨ Co-créé par e-Oli &amp; Gemini</div></div></div>
 <div class="top">
-  <button class="muted" title="Créer un nouveau rendez-vous avec détection anti-doublon en direct" onclick="openNewEv()">➕ Nouveau</button>
+  <button class="muted" title="Créer un nouveau rendez-vous avec détection anti-doublon en direct" onclick="openNewEv()">+ Nouveau</button>
   <input id="q" placeholder="🔍 Rechercher une ville, une activité, une date..." oninput="render()" autofocus>
   <button id="bfut" class="primary" title="Basculer entre Dès aujourd'hui et Tout l'historique" onclick="toggleFut()">📅 Dès aujourd'hui</button>
   <button id="bzd" class="muted" title="Cliquer pour changer de vue : Doublons masqués → Doublons seuls → Tout afficher" onclick="toggleInspectDup()">🔍 Doublons (0)</button>
@@ -78,15 +81,16 @@ body.light dialog .card,body.light dialog details{background:#f8fafc!important;c
   <div class="card" style="flex-direction:column;align-items:flex-start"><b style="color:#a78bfa">4️⃣ Exporter & Vérifier (📤 Exporter • 📜 Historique)</b><span>Dans <b>⚙️ Options</b>, vous pouvez copier le lien unifié propre pour Betterbird/Thunderbird, nettoyer un fichier .ics local ou consulter <b>📜 Historique</b> pour revoir chaque action effectuée.</span></div>
 </div>
 <div style="text-align:center;margin-top:14px"><button class="primary" onclick="document.getElementById('helpdlg').close()">J'ai compris</button></div></dialog>
-<dialog id="evdlg" style="width:640px;max-width:94vw;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,0.75)"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h3 id="evCal" style="margin:0;color:#38bdf8">✏️ Détails du rendez-vous</h3><select id="evCalSel" style="display:none;background:#12141a;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:6px 10px"></select></div><button style="padding:4px 10px;background:transparent;font-size:18px" title="Fermer" onclick="document.getElementById('evdlg').close()">✕</button></div>
+<dialog id="evdlg" style="width:580px;max-width:92vw;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,0.75)"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h3 id="evCal" style="margin:0;color:#38bdf8">✏️ Détails du rendez-vous</h3><select id="evCalSel" style="display:none;background:#12141a;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:6px 10px"></select></div><button style="padding:4px 10px;background:transparent;font-size:18px" title="Fermer" onclick="document.getElementById('evdlg').close()">✕</button></div>
 <div style="display:flex;flex-direction:column;gap:10px">
-  <label style="font-size:12px;color:#94a3b8">Titre de l'activité<input id="evT" lang="fr" spellcheck="true" oninput="checkDupLive()" style="width:100%;margin-top:4px"></label>
+  <label style="font-size:12px;color:#94a3b8">Titre de l'activité<input id="evT" lang="fr" spellcheck="true" lang="fr" spellcheck="true" oninput="checkDupLive()" style="width:100%;margin-top:4px"></label>
   <div style="display:flex;gap:12px;flex-wrap:wrap"><label style="width:170px;font-size:13px;color:#94a3b8">📅 Date<input id="evD" type="date" onchange="checkDupLive()" style="width:100%;margin-top:4px"></label><label style="width:130px;font-size:13px;color:#94a3b8">🕒 Début<input id="evH" type="time" onchange="autoEnd();checkDupLive()" style="width:100%;margin-top:4px"></label><label style="width:130px;font-size:13px;color:#94a3b8">🏁 Fin<input id="evHe" type="time" style="width:100%;margin-top:4px"></label></div>
   <label style="font-size:12px;color:#94a3b8">📍 Lieu (vérifier ou corriger l'adresse)
   <div style="display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap">
-    <div style="flex:1;min-width:220px;position:relative"><input id="evL" lang="fr" spellcheck="true"  placeholder="Tape le début d'une adresse (ex. Grand Place Tournai)..." style="width:100%"><div id="addrSug" style="display:none;position:absolute;left:0;right:0;top:100%;z-index:30;background:#181b22;border:1px solid #38bdf8;border-radius:8px;max-height:190px;overflow-y:auto;box-shadow:0 10px 25px rgba(0,0,0,0.6)"></div></div>
+    <div style="flex:1;min-width:220px;position:relative"><input id="evL" lang="fr" spellcheck="true" lang="fr" spellcheck="true"  placeholder="Tape le début d'une adresse (ex. Grand Place Tournai)..." style="width:100%"><div id="addrSug" style="display:none;position:absolute;left:0;right:0;top:100%;z-index:30;background:#181b22;border:1px solid #38bdf8;border-radius:8px;max-height:190px;overflow-y:auto;box-shadow:0 10px 25px rgba(0,0,0,0.6)"></div></div>
     <button type="button" class="muted" title="Afficher la carte libre OpenStreetMap directement ici" onclick="showEmbeddedMap('osm')">🗺️ Carte OSM</button>
     <button type="button" class="primary" title="Afficher la carte Google Maps directement ici" onclick="showEmbeddedMap('gmaps')">📍 Carte Google</button>
+    <button type="button" title="Calculer un itinéraire libre vers ce lieu" onclick="showEmbeddedMap('route')">🧭 Itinéraire</button>
     <button type="button" title="Calculer un itinéraire libre vers ce lieu" onclick="showEmbeddedMap('route')">🧭 Itinéraire</button>
   </div>
 </label>
@@ -95,7 +99,7 @@ body.light dialog .card,body.light dialog details{background:#f8fafc!important;c
   <div id="mapStatus" style="position:absolute;top:8px;left:8px;z-index:5;padding:4px 10px;background:rgba(24,27,34,0.88);color:#38bdf8;border-radius:6px;font-size:12px"></div>
   <iframe id="mapFrame" style="width:100%;height:100%;border:0" loading="lazy"></iframe>
 </div>
-  <label style="font-size:12px;color:#94a3b8">Description / Notes<textarea id="evDesc" lang="fr" spellcheck="true" oninput="autoGrow(this)" style="width:100%;margin-top:4px;padding:10px;font-family:inherit;line-height:1.5;resize:vertical;min-height:76px;max-height:52vh"></textarea></label>
+  <label style="font-size:12px;color:#94a3b8">Description / Notes<textarea id="evDesc" lang="fr" spellcheck="true" lang="fr" spellcheck="true" oninput="autoGrow(this)" style="width:100%;margin-top:4px;padding:10px;font-family:inherit;line-height:1.5;resize:vertical;min-height:76px;max-height:52vh"></textarea></label>
   <div id="evDupWarn" style="display:none;background:rgba(245,158,11,0.18);border:1px solid #f59e0b;color:#fbbf24;padding:10px;border-radius:8px;font-size:13px"></div>
   <div id="evSt" style="font-size:13px;color:#34d399"></div>
 </div>
@@ -106,7 +110,34 @@ body.light dialog .card,body.light dialog details{background:#f8fafc!important;c
 </div></dialog>
 <script>
 let IS_NEW_EV=false;
-function normTxt(s){return (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim()}
+function normTxt(s){return (s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim()}
+let ADDR_T=null;
+function suggestAddr(){
+  clearTimeout(ADDR_T);
+  const box=document.getElementById("addrSug"),q=document.getElementById("evL").value.trim();
+  if(q.length<4){box.style.display="none";return}
+  ADDR_T=setTimeout(async()=>{
+    try{
+      const r=await(await fetch("/api/geocode?q="+encodeURIComponent(q))).json();
+      if(!r||!r.length){box.style.display="none";return}
+      box.innerHTML=r.map(x=>{
+        const a=x.address||{},road=[a.house_number,a.road||a.pedestrian||a.amenity||a.building].filter(Boolean).join(" "),city=[a.postcode,a.city||a.town||a.village||a.municipality].filter(Boolean).join(" ");
+        const clean=[road,city].filter(Boolean).join(", ")||x.display_name;
+        const esc=clean.replace(/"/g,"&quot;");
+        return `<div style="padding:8px 10px;cursor:pointer;border-bottom:1px solid #262b36;font-size:13px" onmouseover="this.style.background='#252a36'" onmouseout="this.style.background='transparent'" onclick="pickAddr('${esc}',${x.lat},${x.lon})">📍 <b>${clean}</b><br><span style="font-size:11px;color:#94a3b8">${x.display_name.slice(0,75)}</span></div>`;
+      }).join("");
+      box.style.display="block";
+    }catch(e){}
+  },350);
+}
+function pickAddr(addr,lat,lon){
+  document.getElementById("evL").value=addr;
+  document.getElementById("addrSug").style.display="none";
+  const wrap=document.getElementById("mapWrap"),fr=document.getElementById("mapFrame"),st=document.getElementById("mapStatus"),d=0.005;
+  wrap.style.display="block";
+  st.textContent="✅ Adresse validée : "+addr;
+  fr.src=`/api/geocode?q={lon-d},${lat-d},${lon+d},${lat+d}&layer=mapnik&marker=${lat},${lon}`;
+}
 function formatAddr(s){
   if(!s)return "";
   return s.replace(/"([^"]+)"\s*/g,"$1, ").replace(/([A-Za-zÀ-ÿ])(\d)/g,"$1 $2").replace(/(\d)([A-Za-zÀ-ÿ]{2,})/g,"$1 $2").replace(/\b(de|du|des|au|aux|à|a|le|la|les)(l\x27)/gi,"$1 $2").replace(/\s+,/g,",").replace(/,\s*,/g,",").replace(/\s{2,}/g," ").trim();
@@ -134,37 +165,30 @@ function showEmbeddedMap(srv){
   st.textContent="📍 Carte : "+raw;
   fr.src="https://google.com"+encodeURIComponent(raw)+"&output=embed";
 }
-function autoGrow(el){el.style.height="auto";el.style.height=Math.min(el.scrollHeight+4,window.innerHeight*0.45)+"px"}
+function autoGrow(el){el.style.height="auto";el.style.height=Math.min(el.scrollHeight+4,window.innerHeight*0.52)+"px"}
 function autoEnd(){const h=document.getElementById("evH").value,he=document.getElementById("evHe");if(h&&!he.value){const [hh,mm]=h.split(":").map(Number);he.value=String((hh+1)%24).padStart(2,"0")+":"+String(mm).padStart(2,"0")}}
 function checkDupLive(){
   const t=normTxt(document.getElementById("evT").value),d=document.getElementById("evD").value,h=document.getElementById("evH").value.trim(),w=document.getElementById("evDupWarn");
   if(!t||t.length<3||!d){w.style.display="none";return}
   const hits=DATA.filter(e=>{if(!IS_NEW_EV&&CUR_EV&&e===CUR_EV)return false;if((e.sort||"").slice(0,10)!==d)return false;const et=normTxt(e.title);return et===t||et.includes(t)||t.includes(et)});
-  if(hits.length){w.style.display="block";w.innerHTML=`⚠️ <b>Alerte doublon détectée ce jour-là (${hits.length}) :</b><br>`+hits.map(x=>`• <b>${x.cal}</b> (${x.time}) : ${x.title}${h&&x.time===h?" <span style=\x27color:#f87171\x27>[Même heure !]</span>":""}`).join("<br>")}else{w.style.display="none"}
+  if(hits.length){w.style.display="block";w.innerHTML=`⚠️ <b>Alerte doublon détectée ce jour-là (${hits.length}) :</b><br>`+hits.map(x=>`• <b>${x.cal}</b> (${x.time}) : ${x.title}${h&&x.time===h?" <span style='color:#f87171'>[Même heure !]</span>":""}`).join("<br>")}else{w.style.display="none"}
 }
 async function openNewEv(){
   IS_NEW_EV=true;CUR_EV=null;
-  document.getElementById("evCal").textContent="➕ Nouveau rendez-vous";
-  const sel=document.getElementById("evCalSel");sel.style.display="inline-block";sel.innerHTML="<option value=\x27primary\x27>Agenda principal</option>";
+  document.getElementById("evCal").textContent="+ Nouveau rendez-vous";
+  const sel=document.getElementById("evCalSel");sel.style.display="inline-block";sel.innerHTML="<option value='primary'>Agenda principal</option>";
   document.getElementById("evDelBtn").style.display="none";
-  document.getElementById("evT").value="";document.getElementById("evD").value=TODAY;document.getElementById("evH").value="";document.getElementById("evHe").value="";document.getElementById("evL").value="";document.getElementById("evDesc").value="";document.getElementById("evSt").textContent="";document.getElementById("evDupWarn").style.display="none";document.getElementById("mapWrap").style.display="none";
-  document.getElementById("evdlg").showModal();autoGrow(document.getElementById("evDesc"));
+  document.getElementById("evT").value="";document.getElementById("evD").value=TODAY;document.getElementById("evH").value="";document.getElementById("evHe").value="";document.getElementById("evL").value="";document.getElementById("evDesc").value="";document.getElementById("evSt").textContent="";document.getElementById("evDupWarn").style.display="none";
+  document.getElementById("mapWrap").style.display="none";document.getElementById("addrSug").style.display="none";document.getElementById("evdlg").showModal();autoGrow(document.getElementById("evDesc"));
   const cals=await(await fetch("/api/calendars-writable")).json();
   if(cals.length)sel.innerHTML=cals.map(c=>`<option value="${c.id}">${c.name}</option>`).join("");
 }
 function openEv(i){
   CUR_EV=CUR_LIST[i];if(!CUR_EV)return;IS_NEW_EV=false;
-  document.getElementById("evCalSel").style.display="none";document.getElementById("evDelBtn").style.display="inline-block";document.getElementById("evDupWarn").style.display="none";document.getElementById("mapWrap").style.display="none";
+  document.getElementById("evCalSel").style.display="none";document.getElementById("evDelBtn").style.display="inline-block";document.getElementById("evDupWarn").style.display="none";
   document.getElementById("evCal").textContent="✏️ "+CUR_EV.cal;
-  document.getElementById("evT").value=CUR_EV.title||"";document.getElementById("evD").value=(CUR_EV.sort||"").slice(0,10);
-  const pts=(CUR_EV.time||"").split(" – ");
-  document.getElementById("evH").value=CUR_EV.time==="Journée"?"":(pts[0]||"");
-  document.getElementById("evHe").value=pts[1]||"";
-  if(pts[0]&&!pts[1])autoEnd();
-  document.getElementById("evL").value=formatAddr(CUR_EV.loc||"");
-  document.getElementById("evDesc").value=CUR_EV.desc||"";
-  document.getElementById("evSt").textContent="";
-  document.getElementById("evdlg").showModal();autoGrow(document.getElementById("evDesc"));
+  document.getElementById("evT").value=CUR_EV.title||"";document.getElementById("evD").value=(CUR_EV.sort||"").slice(0,10);const pts=(CUR_EV.time||"").split(" – ");document.getElementById("evH").value=CUR_EV.time==="Journée"?"":(pts[0]||"");document.getElementById("evHe").value=pts[1]||"";if(pts[0]&&!pts[1])autoEnd();document.getElementById("evL").value=formatAddr(CUR_EV.loc||"");document.getElementById("evDesc").value=CUR_EV.desc||"";document.getElementById("evSt").textContent="";
+  document.getElementById("mapWrap").style.display="none";document.getElementById("addrSug").style.display="none";document.getElementById("evdlg").showModal();autoGrow(document.getElementById("evDesc"));
 }
 async function saveEv(action){
   const st=document.getElementById("evSt");st.textContent="⏳ Enregistrement...";
@@ -173,12 +197,10 @@ async function saveEv(action){
   const r=await(await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})).json();
   if(r.ok){document.getElementById("evdlg").close();syncNow(true)}else{st.textContent="❌ "+(r.err||"Erreur")}
 }
-let DATA=[],CUR_LIST=[],CUR_EV=null,MAX_ROWS=300,SORT_COL="sort",SORT_ASC=true;
-const TODAY=new Date().toISOString().slice(0,10);
-const PAL=["#38bdf8","#34d399","#fbbf24","#f472b6","#a78bfa","#fb923c","#2dd4bf","#f87171"];
-function getCol(c){let h=0;for(let i=0;i<(c||"").length;i++)h=(h*31+c.charCodeAt(i))>>>0;return PAL[h%PAL.length]}
-function sortBy(col){if(SORT_COL===col)SORT_ASC=!SORT_ASC;else{SORT_COL=col;SORT_ASC=true}DATA.sort((a,b)=>{const va=(a[col]||"").toString(),vb=(b[col]||"").toString();return SORT_ASC?va.localeCompare(vb):vb.localeCompare(va)});render()}
-let HIDE_DUP=false,ONLY_DUP=false,ONLY_FUT=true,DISABLE_ALARMS=true,TOTAL_ALARMS=0,CAL_MAP={};
+
+let DATA=[],CUR_LIST=[],CUR_EV=null,MAX_ROWS=300,HIDE_DUP=false,ONLY_DUP=false,ONLY_FUT=true,DISABLE_ALARMS=true,TOTAL_ALARMS=0,SORT_COL="sort",SORT_ASC=true,CAL_MAP={};
+const TODAY=new Date().toISOString().slice(0,10),PAL=["#38bdf8","#fbbf24","#34d399","#f472b6","#a78bfa","#fb923c","#2dd4bf","#fde047"];
+function getCol(c){if(!(c in CAL_MAP))CAL_MAP[c]=PAL[Object.keys(CAL_MAP).length%PAL.length];return CAL_MAP[c]}
 function updateBtns(){
   const totDup=DATA.filter(e=>(!ONLY_FUT||(e.sort||"").slice(0,10)>=TODAY)&&e.is_extra_dup).length;
   const totAl=DATA.filter(e=>!ONLY_FUT||(e.sort||"").slice(0,10)>=TODAY).reduce((a,e)=>a+(e.alarms||0),0);
@@ -191,6 +213,13 @@ function updateBtns(){
   document.getElementById("bfut").classList.toggle("primary",ONLY_FUT);
 }
 async function toggleAlarms(){DISABLE_ALARMS=!DISABLE_ALARMS;await fetch("/api/settings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({disable_alarms:DISABLE_ALARMS})});syncNow(false)}
+function toggleInspectDup(){ONLY_DUP=!ONLY_DUP;updateBtns();render()}
+function toggleFut(){ONLY_FUT=!ONLY_FUT;updateBtns();render()}
+function openCleanMenu(){document.getElementById("cdlg").showModal()}
+async function execClean(dups,alarms){document.getElementById("cdlg").close();const al=document.getElementById("al");al.textContent="⏳ Nettoyage en cours...";try{const s=await(await fetch("/api/google-status")).json();if(s.connected){const r=await(await fetch("/api/google-clean",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({dups,alarms})})).json();if(r.ok)al.textContent=`✅ Nettoyé : ${r.deleted_dups} doublon(s), ${r.cleared_alarms} alarme(s) — actualisation...`}}catch(e){}await syncNow(true)}
+async function _old_sc(){try{const s=await(await fetch("/api/google-status")).json();if(s.connected){document.getElementById("al").textContent="⏳ Synchronisation + nettoyage Google...";await fetch("/api/google-clean",{method:"POST"})}}catch(e){}await syncNow(true)}
+async function syncNow(f=false){document.getElementById("stats").textContent=f?"⏳ Synchronisation...":"⚡ Chargement...";const j=await(await fetch(f?"/api/events?force=1":"/api/events")).json();DATA=j.events||[];DISABLE_ALARMS=j.disable_alarms!==false;TOTAL_ALARMS=j.total_alarms||0;updateBtns();render()}
+function sortBy(col){if(SORT_COL===col)SORT_ASC=!SORT_ASC;else{SORT_COL=col;SORT_ASC=true}DATA.sort((a,b)=>(a[col]||"").localeCompare(b[col]||"")*(SORT_ASC?1:-1));render()}
 function render(){
   const q=document.getElementById("q").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
   let h="",n=0,sup=0,dup=0;CUR_LIST=[];
