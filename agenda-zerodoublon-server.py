@@ -276,7 +276,7 @@ def api_cals_writable():
 def api_event_create():
     global MEM_CACHE, MEM_GZ
     b = request.get_json(silent=True) or {}
-    cid, t, d, h, loc, desc = b.get("cal_id","primary"), b.get("title","").strip(), b.get("date",""), b.get("time",""), b.get("loc",""), b.get("desc","")
+    cid, t, d, h, he, loc, desc = b.get("cal_id","primary"), b.get("title","").strip(), b.get("date",""), b.get("time",""), b.get("end_time",""), b.get("loc",""), b.get("desc","")
     if not t or len(d) != 10: return jsonify({"ok": False, "err": "Titre et date obligatoires"})
     tf = os.path.join(CONF, "token.json")
     if not os.path.exists(tf): return jsonify({"ok": False, "err": "Connecte Google Agenda pour créer un événement"})
@@ -291,7 +291,7 @@ def api_event_create():
         body = {"summary": t, "location": loc, "description": desc, "reminders": {"useDefault": False, "overrides": []}}
         if ":" in h:
             body["start"] = {"dateTime": f"{d}T{h}:00", "timeZone": "Europe/Brussels"}
-            body["end"] = {"dateTime": f"{d}T{h}:00", "timeZone": "Europe/Brussels"}
+            body["end"] = {"dateTime": f"{d}T{(he if ":" in he else h)}:00", "timeZone": "Europe/Brussels"}
         else:
             body["start"] = {"date": d}; body["end"] = {"date": d}
         svc.events().insert(calendarId=cid, body=body).execute()
