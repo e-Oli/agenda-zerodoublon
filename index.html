@@ -109,7 +109,7 @@ function suggestAddr(){
   if(q.length<4){box.style.display="none";return}
   ADDR_T=setTimeout(async()=>{
     try{
-      const r=await(await fetch("https://openstreetmap.org"+encodeURIComponent(q))).json();
+      const r=await(await fetch("/api/geocode?q="+encodeURIComponent(q))).json();
       if(!r||!r.length){box.style.display="none";return}
       box.innerHTML=r.map(x=>{
         const a=x.address||{},road=[a.house_number,a.road||a.pedestrian||a.amenity||a.building].filter(Boolean).join(" "),city=[a.postcode,a.city||a.town||a.village||a.municipality].filter(Boolean).join(" ");
@@ -127,7 +127,7 @@ function pickAddr(addr,lat,lon){
   const wrap=document.getElementById("mapWrap"),fr=document.getElementById("mapFrame"),st=document.getElementById("mapStatus"),d=0.005;
   wrap.style.display="block";
   st.textContent="✅ Adresse validée : "+addr;
-  fr.src=`https://openstreetmap.org{lon-d},${lat-d},${lon+d},${lat+d}&layer=mapnik&marker=${lat},${lon}`;
+  fr.src=`/api/geocode?q={lon-d},${lat-d},${lon+d},${lat+d}&layer=mapnik&marker=${lat},${lon}`;
 }
 async function showEmbeddedMap(srv){
   const raw=document.getElementById("evL").value.trim()||"Tournai, Belgique";
@@ -140,14 +140,14 @@ async function showEmbeddedMap(srv){
   }
   st.textContent="⏳ Recherche OpenStreetMap...";
   try{
-    const r=await(await fetch("https://openstreetmap.org"+encodeURIComponent(raw))).json();
+    const r=await(await fetch("/api/geocode?q="+encodeURIComponent(raw))).json();
     if(r&&r.length){
       const lat=parseFloat(r[0].lat),lon=parseFloat(r[0].lon),d=0.008;
       st.textContent="🗺️ OSM : "+r[0].display_name.slice(0,65);
-      fr.src=`https://openstreetmap.org{lon-d},${lat-d},${lon+d},${lat+d}&layer=mapnik&marker=${lat},${lon}`;
+      fr.src=`/api/geocode?q={lon-d},${lat-d},${lon+d},${lat+d}&layer=mapnik&marker=${lat},${lon}`;
     }else{
       st.textContent="⚠️ Adresse introuvable sur OSM — essai avec la ville...";
-      fr.src="https://openstreetmap.org";
+      fr.src="/api/geocode?q=";
     }
   }catch(e){st.textContent="❌ Erreur réseau OSM"}
 }

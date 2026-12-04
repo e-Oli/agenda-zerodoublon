@@ -311,4 +311,14 @@ def api_open_map():
     subprocess.Popen(["xdg-open", url])
     return jsonify({"ok": True})
 
+@app.route("/api/geocode")
+def api_geocode():
+    q = urllib.request.quote(request.args.get("q", "").strip())
+    if not q: return jsonify([])
+    try:
+        req = urllib.request.Request(f"https://openstreetmap.org{q}", headers={"User-Agent": "AgendaZeroDoublon/1.0 (https://github.com)"})
+        return jsonify(json.loads(urllib.request.urlopen(req, timeout=8).read().decode("utf-8", "ignore")))
+    except Exception:
+        return jsonify([])
+
 if __name__ == "__main__": app.run(host="127.0.0.1", port=8765)
