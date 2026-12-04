@@ -18,7 +18,7 @@ body.light td{border-bottom:1px solid #e2e8f0;color:#1e293b}body.light dialog{ba
   <div style="display:flex;align-items:center;gap:12px"><img src="/icon.png" style="width:44px;height:44px;border-radius:11px">
     <div><div style="font-size:21px;font-weight:800"><span style="color:#f8fafc">Agenda </span><span style="color:#38bdf8">ZéroDoublon</span></div>
     <div style="font-size:12px;color:#94a3b8">Tes agendas sont fusionnés sans doublons et sans alarmes — prêts pour ton appli d'agenda ou Google.</div></div></div>
-  <div style="font-size:11px;color:#64748b">✨ Co-créé par e-Oli &amp; Gemini</div></div>
+  <div style="text-align:right"><div id="clock" style="font-size:15px;font-weight:bold;color:#38bdf8"></div><div style="font-size:11px;color:#64748b">✨ Co-créé par e-Oli &amp; Gemini</div></div></div>
 <div class="top">
   <input id="q" placeholder="🔍 Rechercher une ville, une activité, une date..." oninput="render()" autofocus>
   <button id="bfut" class="primary" title="Afficher uniquement à partir d'aujourd'hui (cliquer pour voir aussi le passé)" onclick="toggleFut()">📅 Dès aujourd'hui</button>
@@ -66,5 +66,5 @@ async function checkGoogle(){const s=await(await fetch("/api/google-status")).js
 async function runGoogle(){const s=await(await fetch("/api/google-status")).json();const b=document.getElementById("bgoog"),st=document.getElementById("al");if(!s.has_creds){st.textContent="⚠️ Fichier credentials.json manquant";return}if(!s.connected){b.disabled=true;st.textContent="⏳ Autorisation dans le navigateur...";const r=await(await fetch("/api/google-auth",{method:"POST"})).json();b.disabled=false;st.textContent=r.ok?"✅ Connecté à Google !":"❌ Échec connexion";if(r.ok)checkGoogle();return}b.disabled=true;b.textContent="⏳ Nettoyage en cours...";st.textContent="⏳ Suppression des doublons et alarmes sur Google (patiente ~20s)...";try{const r=await(await fetch("/api/google-clean",{method:"POST"})).json();if(r.ok){st.textContent=`✅ Terminé : ${r.deleted_dups} doublon(s) supprimé(s), ${r.cleared_alarms} alarme(s) retirée(s) !`;syncNow(true)}else{st.textContent="❌ Erreur : "+(r.err||"inconnue")}}catch(e){st.textContent="❌ Erreur réseau"}b.disabled=false;b.textContent="☁️ Nettoyer sur Google"}
 function toggleTheme(){const l=document.body.classList.toggle("light");localStorage.setItem("theme",l?"light":"dark");document.getElementById("btheme").textContent=l?"🌙":"☀️"}
 if(localStorage.getItem("theme")==="light"){document.body.classList.add("light");document.getElementById("btheme").textContent="🌙"}
-checkGoogle();syncNow(false);
+function tick(){const n=new Date(),j=n.toLocaleDateString("fr-BE",{weekday:"long",day:"numeric",month:"long",year:"numeric"}),h=n.toLocaleTimeString("fr-BE");document.getElementById("clock").textContent="🕒 "+j[0].toUpperCase()+j.slice(1)+" • "+h}tick();setInterval(tick,1000);checkGoogle();syncNow(false);
 </script></body></html>
