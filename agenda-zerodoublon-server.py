@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 __authors__ = "e-Oli & Gemini (Google)"
-import os, re, io, gzip, json, html, urllib.request
+import os, re, io, gzip, json, html, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, date
 from collections import defaultdict
@@ -218,7 +218,8 @@ def google_clean():
                 svc.calendarList().patch(calendarId=cid, body={"defaultReminders": []}).execute(); d_al += 1
             pt = None
             while True:
-                res = svc.events().list(calendarId=cid, singleEvents=False, maxResults=2500, fields="nextPageToken,items(id,status,summary,start,reminders)", pageToken=pt).execute()
+                tmin = datetime.utcnow().strftime("%Y-%m-%dT00:00:00Z")
+                res = svc.events().list(calendarId=cid, singleEvents=False, timeMin=tmin, maxResults=2500, fields="nextPageToken,items(id,status,summary,start,reminders)", pageToken=pt).execute()
                 batch = svc.new_batch_http_request()
                 ops = 0
                 for ev in res.get("items", []):
@@ -230,7 +231,9 @@ def google_clean():
                     seen_by_dt[dt_k].append(nm)
                     if ev.get("reminders", {}).get("overrides"):
                         batch.add(svc.events().patch(calendarId=cid, eventId=ev["id"], body={"reminders": {"useDefault": True, "overrides": []}})); d_al += 1; ops += 1
-                if ops: batch.execute()
+                if ops:
+                    batch.execute()
+                    time.sleep(0.2)
                 pt = res.get("nextPageToken")
                 if not pt: break
         MEM_CACHE = None; MEM_GZ = None
