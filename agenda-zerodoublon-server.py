@@ -214,20 +214,23 @@ def google_clean():
         for cal in svc.calendarList().list().execute().get("items", []):
             if cal.get("accessRole") not in ("owner", "writer"): continue
             cid = cal["id"]
-            if cal.get("defaultReminders"): svc.calendarList().patch(calendarId=cid, body={"defaultReminders": []}).execute()
+            if cal.get("defaultReminders"):
+                svc.calendarList().patch(calendarId=cid, body={"defaultReminders": []}).execute(); d_al += 1
             pt = None
             while True:
-                res = svc.events().list(calendarId=cid, singleEvents=False, maxResults=250, pageToken=pt).execute()
+                res = svc.events().list(calendarId=cid, singleEvents=False, maxResults=2500, fields="nextPageToken,items(id,status,summary,start,reminders)", pageToken=pt).execute()
+                batch = svc.new_batch_http_request()
+                ops = 0
                 for ev in res.get("items", []):
                     if ev.get("status") == "cancelled": continue
                     st = ev.get("start", {}).get("dateTime") or ev.get("start", {}).get("date") or ""
                     dt_k, nm = st[:16], norm(ev.get("summary", ""))
                     if any(nm == s or (abs(len(nm)-len(s)) <= 5 and nm[:4] == s[:4] and SequenceMatcher(None, nm, s).ratio() >= 0.88) for s in seen_by_dt[dt_k]):
-                        svc.events().delete(calendarId=cid, eventId=ev["id"]).execute(); d_dup += 1; continue
+                        batch.add(svc.events().delete(calendarId=cid, eventId=ev["id"])); d_dup += 1; ops += 1; continue
                     seen_by_dt[dt_k].append(nm)
-                    rem = ev.get("reminders", {})
-                    if not rem.get("useDefault", True) or rem.get("overrides"):
-                        svc.events().patch(calendarId=cid, eventId=ev["id"], body={"reminders": {"useDefault": False, "overrides": []}}).execute(); d_al += 1
+                    if ev.get("reminders", {}).get("overrides"):
+                        batch.add(svc.events().patch(calendarId=cid, eventId=ev["id"], body={"reminders": {"useDefault": True, "overrides": []}})); d_al += 1; ops += 1
+                if ops: batch.execute()
                 pt = res.get("nextPageToken")
                 if not pt: break
         MEM_CACHE = None; MEM_GZ = None
