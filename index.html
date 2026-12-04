@@ -31,7 +31,7 @@ dialog::backdrop{background:rgba(0,0,0,0.7)}
 <dialog id="dlg">
   <h3 style="margin-top:0;color:#38bdf8">⚙️ Sous-agendas Google (.ics)</h3>
   <div style="display:flex;gap:8px;margin:12px 0 16px 0">
-    <input id="nu" type="password" placeholder="Coller ici une adresse secrète au format iCal (https://google.com...)...">
+    <input id="nu" type="text" autocomplete="off" style="-webkit-text-security:disc" placeholder="Coller ici une adresse secrète au format iCal (https://google.com...)...">
     <button class="primary" onclick="addU()">+ Ajouter</button>
   </div>
   <div id="ul" style="max-height:320px;overflow-y:auto"></div>
