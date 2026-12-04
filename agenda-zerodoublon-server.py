@@ -1,6 +1,3 @@
-import ssl
-import subprocess
-import webbrowser
 #!/usr/bin/env python3
 __authors__ = "e-Oli & Gemini (Google)"
 import os, re, io, gzip, json, html, time, urllib.request
@@ -15,7 +12,7 @@ app = Flask(__name__)
 CONF = os.path.expanduser("~/.config/agenda-zerodoublon")
 URLS, SETTINGS, CACHE, HTML = [os.path.join(CONF, x) for x in ("urls.txt", "settings.json", "cache", "index.html")]
 os.makedirs(CACHE, exist_ok=True)
-MEM_CACHE = None; MEM_GZ = None; MEM_GZ = None; PARSED_F = os.path.join(CONF, "parsed_cache.json"); HIST_F = os.path.join(CONF, "history.json")
+MEM_CACHE = None; MEM_GZ = None; PARSED_F = os.path.join(CONF, "parsed_cache.json"); HIST_F = os.path.join(CONF, "history.json")
 
 def log_hist(mode, dups, alarms, details):
     hist = json.load(open(HIST_F, encoding="utf-8")) if os.path.exists(HIST_F) else []
@@ -25,7 +22,7 @@ def log_hist(mode, dups, alarms, details):
 def cfg():
     try: d = json.load(open(SETTINGS, encoding="utf-8"))
     except Exception: d = {}
-    d.setdefault("disable_alarms", True); d.setdefault("disabled_urls", []); return d
+    d.setdefault("disable_alarms", True); d.setdefault("map_provider", "gmaps"); d.setdefault("disabled_urls", []); return d
 
 def save_cfg(d): json.dump(d, open(SETTINGS, "w", encoding="utf-8"), indent=2)
 
@@ -63,9 +60,10 @@ def api_settings():
     if request.method == "POST":
         b = request.get_json(silent=True) or {}
         if "disable_alarms" in b: c["disable_alarms"] = bool(b["disable_alarms"])
-        MEM_CACHE = None; MEM_GZ = None; MEM_GZ = None; os.path.exists(PARSED_F) and os.remove(PARSED_F)
+        if "map_provider" in b and b["map_provider"] in ("osm", "gmaps"): c["map_provider"] = b["map_provider"]
+        MEM_CACHE = None; MEM_GZ = None; os.path.exists(PARSED_F) and os.remove(PARSED_F)
         if "disabled_urls" in b: c["disabled_urls"] = list(b["disabled_urls"])
-        MEM_CACHE = None; MEM_GZ = None; MEM_GZ = None; os.path.exists(PARSED_F) and os.remove(PARSED_F)
+        MEM_CACHE = None; MEM_GZ = None; os.path.exists(PARSED_F) and os.remove(PARSED_F)
         save_cfg(c)
     return jsonify(c)
 @app.route("/api/events")
@@ -200,7 +198,7 @@ def google_auth():
         from google_auth_oauthlib.flow import InstalledAppFlow
         cf, tf = os.path.join(CONF, "credentials.json"), os.path.join(CONF, "token.json")
         if not os.path.exists(cf): return jsonify({"ok": False, "err": "credentials.json manquant"})
-        flow = InstalledAppFlow.from_client_secrets_file(cf, ["https://googleapis.com"])
+        flow = InstalledAppFlow.from_client_secrets_file(cf, ["https://https://googleapis.com/auth/calendar"])
         msg = "<html><body style=font-family:sans-serif;text-align:center;padding:60px;background:#12141a;color:#34d399><h2>✅ Connexion Google réussie !</h2><p style=color:#94a3b8>Fermeture automatique...</p><script>setTimeout(()=>window.close(),1000)</script></body></html>"
         creds = flow.run_local_server(port=0, success_message=msg)
         open(tf, "w").write(creds.to_json())
@@ -218,7 +216,7 @@ def google_clean():
         from googleapiclient.discovery import build
         tf = os.path.join(CONF, "token.json")
         if not os.path.exists(tf): return jsonify({"ok": False, "err": "Non connecté"})
-        creds = Credentials.from_authorized_user_file(tf, ["https://googleapis.com"])
+        creds = Credentials.from_authorized_user_file(tf, ["https://https://googleapis.com/auth/calendar"])
         if creds.expired and creds.refresh_token:
             creds.refresh(Request()); open(tf, "w").write(creds.to_json())
         svc = build("calendar", "v3", credentials=creds)
@@ -267,7 +265,7 @@ def api_cals_writable():
         from google.oauth2.credentials import Credentials
         from google.auth.transport.requests import Request
         from googleapiclient.discovery import build
-        creds = Credentials.from_authorized_user_file(tf, ["https://googleapis.com"])
+        creds = Credentials.from_authorized_user_file(tf, ["https://https://googleapis.com/auth/calendar"])
         if creds.expired and creds.refresh_token:
             creds.refresh(Request()); open(tf, "w").write(creds.to_json())
         svc = build("calendar", "v3", credentials=creds)
@@ -287,7 +285,7 @@ def api_event_create():
         from google.oauth2.credentials import Credentials
         from google.auth.transport.requests import Request
         from googleapiclient.discovery import build
-        creds = Credentials.from_authorized_user_file(tf, ["https://googleapis.com"])
+        creds = Credentials.from_authorized_user_file(tf, ["https://https://googleapis.com/auth/calendar"])
         if creds.expired and creds.refresh_token:
             creds.refresh(Request()); open(tf, "w").write(creds.to_json())
         svc = build("calendar", "v3", credentials=creds)
@@ -305,45 +303,47 @@ def api_event_create():
     except Exception as e:
         return jsonify({"ok": False, "err": str(e)})
 
-@app.route("/api/open-map")
-def api_open_map():
-    srv_t, q = request.args.get("srv", "osm"), urllib.request.quote(request.args.get("q", "").strip() or "Tournai")
-    url = f"https://openstreetmap.org{q}" if srv_t == "osm" else f"https://google.com{q}"
-    subprocess.Popen(["xdg-open", url])
-    return jsonify({"ok": True})
-
-@app.route("/api/geocode")
-def api_geocode():
-    raw = request.args.get("q", "").strip()
-    if not raw: return jsonify([])
-    cleaned = re.sub(chr(34) + "[^" + chr(34) + "]+" + chr(34), "", raw)
-    cleaned = re.sub(r"([A-Za-zÀ-ÿ])(\d)", r" ", cleaned)
-    cleaned = re.sub(r",?\s*(Belgium|Belgique)\s*$", "", cleaned, flags=re.I).strip(" ,-")
-    cands = [cleaned, raw]
-    if "," in cleaned: cands.append(cleaned.split(",")[-1].strip())
-    for c in dict.fromkeys(x for x in cands if len(x) >= 3):
-        try:
-            q = urllib.request.quote(c)
-            req = urllib.request.Request(f"https://openstreetmap.org{q}", headers={"User-Agent": "AgendaZeroDoublon/1.0"})
-            res = json.loads(urllib.request.urlopen(req, timeout=6, context=ssl._create_unverified_context()).read().decode("utf-8", "ignore"))
-            if res: return jsonify(res)
-        except Exception:
-            pass
+@app.route("/api/event-update", methods=["POST"])
+def api_event_update():
+    global MEM_CACHE, MEM_GZ
+    b = request.get_json(silent=True) or {}
+    act, old_t, old_s = b.get("action"), b.get("old_title", ""), b.get("old_sort", "")
+    tf = os.path.join(CONF, "token.json")
+    if not os.path.exists(tf): return jsonify({"ok": False, "err": "Connecte Google Agenda dans Options"})
     try:
-        q = urllib.request.quote(cleaned)
-        req = urllib.request.Request(f"https://komoot.io{q}", headers={"User-Agent": "AgendaZeroDoublon/1.0"})
-        ph = json.loads(urllib.request.urlopen(req, timeout=6, context=ssl._create_unverified_context()).read().decode("utf-8", "ignore")).get("features", [])
-        if ph:
-            out = []
-            for f in ph:
-                lon, lat = f["geometry"]["coordinates"]
-                pr = f.get("properties", {})
-                disp = ", ".join([x for x in [pr.get("name"), (pr.get("street","")+" "+pr.get("housenumber","")).strip(), (pr.get("postcode","")+" "+pr.get("city","")).strip()] if x])
-                out.append({"lat": str(lat), "lon": str(lon), "display_name": disp or cleaned, "address": {"road": pr.get("street",""), "house_number": pr.get("housenumber",""), "postcode": pr.get("postcode",""), "city": pr.get("city","")}})
-            return jsonify(out)
-    except Exception:
-        pass
-    return jsonify([])
+        from google.oauth2.credentials import Credentials
+        from google.auth.transport.requests import Request
+        from googleapiclient.discovery import build
+        creds = Credentials.from_authorized_user_file(tf, ["https://https://googleapis.com/auth/calendar"])
+        if creds.expired and creds.refresh_token:
+            creds.refresh(Request()); open(tf, "w").write(creds.to_json())
+        svc = build("calendar", "v3", credentials=creds)
+        d_target = old_s[:10]
+        for cal in svc.calendarList().list().execute().get("items", []):
+            if cal.get("accessRole") not in ("owner", "writer"): continue
+            cid = cal["id"]
+            res = svc.events().list(calendarId=cid, singleEvents=True, timeMin=f"{d_target}T00:00:00Z", timeMax=f"{d_target}T23:59:59Z", maxResults=250).execute()
+            for ev in res.get("items", []):
+                if ev.get("summary", "").strip() == old_t.strip():
+                    if act == "delete":
+                        svc.events().delete(calendarId=cid, eventId=ev["id"]).execute()
+                        log_hist("🗑️ Événement supprimé", 1, 0, [f"{old_t} [{old_s}]"])
+                    else:
+                        ev["summary"], ev["location"], ev["description"] = b.get("title", old_t).strip(), b.get("loc", ""), b.get("desc", "")
+                        nd, nh, nhe = b.get("date", d_target), b.get("time", ""), b.get("end_time", "")
+                        if ":" in nh:
+                            ev["start"] = {"dateTime": f"{nd}T{nh}:00", "timeZone": "Europe/Brussels"}
+                            ev["end"] = {"dateTime": f"{nd}T{(nhe if ":" in nhe else nh)}:00", "timeZone": "Europe/Brussels"}
+                        else:
+                            ev["start"] = {"date": nd}; ev["end"] = {"date": nd}
+                        svc.events().update(calendarId=cid, eventId=ev["id"], body=ev).execute()
+                        log_hist("✏️ Événement modifié", 0, 0, [f"{ev['summary']} [{nd} {nh}]"])
+                    MEM_CACHE = None; MEM_GZ = None
+                    if os.path.exists(PARSED_F): os.remove(PARSED_F)
+                    return jsonify({"ok": True})
+        return jsonify({"ok": False, "err": "Événement introuvable dans les agendas modifiables"})
+    except Exception as e:
+        return jsonify({"ok": False, "err": str(e)})
 
 @app.route("/api/go")
 def api_go():
