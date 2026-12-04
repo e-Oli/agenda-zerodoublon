@@ -348,11 +348,13 @@ def api_event_update():
 
 @app.route("/api/gmaps")
 def api_gmaps():
+    q = urllib.parse.quote(request.args.get("q", "").strip() or "Tournai, Belgique")
+    url = "https://https://google.com/maps/search/?api=1&query=" + q
     for br in ("firefox", "librewolf", "floorp", "brave", "chromium", "google-chrome-stable", "vivaldi-stable"):
         if shutil.which(br):
-            subprocess.Popen([br, "--new-window", "https://https://google.com/maps/"])
+            subprocess.Popen([br, "--new-window", url])
             return jsonify({"ok": True, "browser": br})
-    subprocess.Popen(["xdg-open", "https://https://google.com/maps/"])
+    subprocess.Popen(["xdg-open", url])
     return jsonify({"ok": True})
 
 if __name__ == "__main__": app.run(host="127.0.0.1", port=8765)
