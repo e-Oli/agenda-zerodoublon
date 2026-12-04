@@ -26,7 +26,7 @@ body.light dialog .card,body.light dialog details{background:#f8fafc!important;c
 
 ::selection,input::selection,textarea::selection{background:#0284c7!important;color:#ffffff!important}
 
-#evdlg[open]{width:620px!important;max-width:92vw!important;top:36px!important;padding:18px!important}
+#evdlg[open]{width:580px!important;max-width:92vw!important;top:28px!important;padding:16px!important;max-height:92vh;overflow-y:auto}
 </style></head><body>
 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
   <div style="display:flex;align-items:center;gap:12px"><img src="/icon.png" style="width:44px;height:44px;border-radius:11px">
@@ -87,6 +87,7 @@ body.light dialog .card,body.light dialog details{background:#f8fafc!important;c
     <div style="flex:1;min-width:220px;position:relative"><input id="evL" lang="fr" spellcheck="true"  placeholder="Tape le début d'une adresse (ex. Grand Place Tournai)..." style="width:100%"><div id="addrSug" style="display:none;position:absolute;left:0;right:0;top:100%;z-index:30;background:#181b22;border:1px solid #38bdf8;border-radius:8px;max-height:190px;overflow-y:auto;box-shadow:0 10px 25px rgba(0,0,0,0.6)"></div></div>
     <button type="button" class="muted" title="Afficher la carte libre OpenStreetMap directement ici" onclick="showEmbeddedMap('osm')">🗺️ Carte OSM</button>
     <button type="button" class="primary" title="Afficher la carte Google Maps directement ici" onclick="showEmbeddedMap('gmaps')">📍 Carte Google</button>
+    <button type="button" title="Calculer un itinéraire libre vers ce lieu" onclick="showEmbeddedMap('route')">🧭 Itinéraire</button>
   </div>
 </label>
 <div id="mapWrap" style="display:none;position:relative;border:1px solid #38bdf8;border-radius:10px;overflow:hidden;height:210px;background:#0f172a">
@@ -160,6 +161,11 @@ function showEmbeddedMap(srv){
   if(srv==="osm"){
     const osmQ=new URLSearchParams({query:raw,zoom:"18"}).toString();
     window.open("https://openstreetmap.org?"+osmQ,"_blank","noopener");
+    return;
+  }
+  if(srv==="route"){
+    const rQ=new URLSearchParams({route:";"+raw}).toString();
+    window.open("https://openstreetmap.org?"+rQ,"_blank","noopener");
     return;
   }
   const wrap=document.getElementById("mapWrap"),fr=document.getElementById("mapFrame"),st=document.getElementById("mapStatus");
