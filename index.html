@@ -24,7 +24,7 @@ dialog::backdrop{background:rgba(0,0,0,0.7)}
   <button id="bfut" class="primary" onclick="toggleFut()">📅 À venir</button>
   <button id="bdup" onclick="toggleDup()">🚨 Doublons exacts</button>
   <button class="primary" onclick="syncNow(true)">🔄 Actualiser Google</button>
-  <button onclick="openCfg()">⚙️ Sous-agendas (.ics)</button><button style="background:#7f1d1d;border-color:#991b1b" onclick="window.close()" title="Fermer l application">✕</button>
+  <button onclick="openCfg()">⚙️ Sous-agendas (.ics)</button>
 </div>
 <div class="bar"><span id="stats">Chargement instantané...</span><span id="al" class="alert"></span></div>
 <table><thead><tr><th onclick="sortBy(\x27sort\x27)">Date ↕</th><th onclick="sortBy(\x27time\x27)">Heure ↕</th><th onclick="sortBy(\x27cal\x27)">Agenda ↕</th><th onclick="sortBy(\x27title\x27)">Activité / Événement ↕</th><th>Lieu / Détails</th><th onclick="sortBy(\x27diag\x27)">Diagnostic ↕</th></tr></thead><tbody id="tb"></tbody></table>
@@ -70,13 +70,13 @@ async function openCfg(){
   const r=await fetch("/api/urls");
   const lines=(await r.text()).split("\n").filter(Boolean);
   const box=document.getElementById("ul"); box.innerHTML="";
-  lines.forEach((u,i)=>{
+  items.forEach((it,i)=>{const u=it.url;
     const row=document.createElement("div"); row.className="card";
     const sp=document.createElement("span"); sp.style.cssText="font-family:monospace;color:#94a3b8;word-break:break-all;font-size:13px";
     const calName=DATA.find(e=>e.cal)?.cal || ("Sous-agenda #"+(i+1)); sp.innerHTML="<b style=color:#e2e8f0>📅 Sous-agenda #"+(i+1)+"</b><br><span style=color:#64748b>🔒 ••••••••••••••••••••••••••••••••</span>";
     const btns=document.createElement("div"); btns.style.cssText="display:flex;gap:6px;flex-shrink:0";
     const b1=document.createElement("button"); b1.textContent="👁️";
-    b1.onclick=()=>{ sp.textContent=sp.textContent.includes("••")?u:"🔒 Sous-agenda #"+(i+1)+" : ••••••••••••••••••••"; };
+    b1.onclick=()=>{ sp.innerHTML=sp.innerHTML.includes("••")?("<b style=color:#38bdf8>📅 "+it.name+"</b><br>"+u):("<b style=color:#38bdf8>📅 "+it.name+" ("+it.count+" év.)</b><br>🔒 ••••••••••••••••••••••••••••••••"); };
     const b2=document.createElement("button"); b2.textContent="🗑️"; b2.style.background="#7f1d1d";
     b2.onclick=()=>delU(i);
     btns.append(b1,b2); row.append(sp,btns); box.append(row);
