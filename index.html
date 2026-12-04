@@ -141,7 +141,8 @@ async function showEmbeddedMap(srv){
     return;
   }
   st.textContent="🗺️ OpenStreetMap : "+raw;
-  fr.src="https://openstreetmap.org"+encodeURIComponent(raw);
+  const osmQ=new URLSearchParams({query:raw,zoom:"18"}).toString();
+  fr.src="https://openstreetmap.org?"+osmQ;
 }
 function extractStreetAddr(s){
   const f=formatAddr(s);
