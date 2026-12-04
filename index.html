@@ -26,7 +26,7 @@ body.light td{border-bottom:1px solid #e2e8f0;color:#1e293b}body.light dialog{ba
   <button id="bdup" title="Afficher uniquement les doublons détectés pour les vérifier" onclick="toggleDup()">🔍 Inspecter doublons</button>
   <button id="balarm" class="muted" title="Couper ou réactiver toutes les sonneries/rappels dans l'agenda unifié" onclick="toggleAlarms()">🔕 Sans alarmes</button>
   <button class="primary" title="Re-télécharger les dernières modifications de tes agendas en ligne" onclick="syncNow(true)">🔄 Actualiser</button>
-  <button title="Gérer tes sous-agendas (.ics), copier le lien unifié propre ou nettoyer un fichier .ics" onclick="openCfg()">⚙️ Mes Agendas & Export</button><button id="btheme" onclick="toggleTheme()">☀️</button>
+  <button id="bgoog" class="primary" title="Supprimer définitivement les doublons et alarmes directement sur ton compte Google (PC + mobile)" onclick="runGoogle()">☁️ Nettoyer sur Google</button><button title="Gérer tes sous-agendas (.ics), copier le lien unifié propre ou nettoyer un fichier .ics" onclick="openCfg()">⚙️ Mes Agendas & Export</button><button id="btheme" onclick="toggleTheme()">☀️</button>
 </div>
 <div class="bar"><span id="stats">Chargement...</span><span id="al" class="alert"></span></div>
 <table><thead><tr><th onclick="sortBy('sort')">Date ↕</th><th onclick="sortBy('time')">Heure ↕</th><th onclick="sortBy('cal')">Agenda ↕</th><th onclick="sortBy('title')">Activité ↕</th><th>Lieu / Détails</th><th onclick="sortBy('diag')">Diagnostic ↕</th></tr></thead><tbody id="tb"></tbody></table>
