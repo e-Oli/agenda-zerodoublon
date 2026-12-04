@@ -178,6 +178,19 @@ const TODAY=new Date().toISOString().slice(0,10);
 const PAL=["#38bdf8","#34d399","#fbbf24","#f472b6","#a78bfa","#fb923c","#2dd4bf","#f87171"];
 function getCol(c){let h=0;for(let i=0;i<(c||"").length;i++)h=(h*31+c.charCodeAt(i))>>>0;return PAL[h%PAL.length]}
 function sortBy(col){if(SORT_COL===col)SORT_ASC=!SORT_ASC;else{SORT_COL=col;SORT_ASC=true}DATA.sort((a,b)=>{const va=(a[col]||"").toString(),vb=(b[col]||"").toString();return SORT_ASC?va.localeCompare(vb):vb.localeCompare(va)});render()}
+let HIDE_DUP=false,ONLY_DUP=false,ONLY_FUT=true,DISABLE_ALARMS=true,TOTAL_ALARMS=0,CAL_MAP={};
+function updateBtns(){
+  const totDup=DATA.filter(e=>(!ONLY_FUT||(e.sort||"").slice(0,10)>=TODAY)&&e.is_extra_dup).length;
+  const totAl=DATA.filter(e=>!ONLY_FUT||(e.sort||"").slice(0,10)>=TODAY).reduce((a,e)=>a+(e.alarms||0),0);
+  const bz=document.getElementById("bzd");
+  bz.className=ONLY_DUP?"active":(totDup>0?"active":"muted");
+  bz.textContent=totDup>0?(ONLY_DUP?`🔍 Doublons affichés (${totDup})`:`🚨 ${totDup} doublon(s) trouvé(s)`):"✅ 0 doublon";
+  const ba=document.getElementById("balarm");
+  ba.className=totAl>0?"active":"muted";
+  ba.textContent=totAl>0?`🔔 ${totAl} alarme(s) trouvée(s)`:"🔕 0 alarme";
+  document.getElementById("bfut").classList.toggle("primary",ONLY_FUT);
+}
+async function toggleAlarms(){DISABLE_ALARMS=!DISABLE_ALARMS;await fetch("/api/settings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({disable_alarms:DISABLE_ALARMS})});syncNow(false)}
 function render(){
   const q=document.getElementById("q").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
   let h="",n=0,sup=0,dup=0;CUR_LIST=[];
