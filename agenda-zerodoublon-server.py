@@ -14,6 +14,11 @@ URLS, SETTINGS, CACHE, HTML = [os.path.join(CONF, x) for x in ("urls.txt", "sett
 os.makedirs(CACHE, exist_ok=True)
 MEM_CACHE = None; MEM_GZ = None; MEM_GZ = None; PARSED_F = os.path.join(CONF, "parsed_cache.json"); HIST_F = os.path.join(CONF, "history.json")
 
+def log_hist(mode, dups, alarms, details):
+    hist = json.load(open(HIST_F, encoding="utf-8")) if os.path.exists(HIST_F) else []
+    hist.insert(0, {"ts": datetime.now().strftime("%d/%m/%Y %H:%M:%S"), "mode": mode, "dups": dups, "alarms": alarms, "details": details[:100]})
+    json.dump(hist[:50], open(HIST_F, "w", encoding="utf-8"), ensure_ascii=False)
+
 def cfg():
     try: d = json.load(open(SETTINGS, encoding="utf-8"))
     except Exception: d = {}
@@ -116,6 +121,9 @@ def events():
             at = f"🔕 {e['alarms']} alarme(s) coupée(s)" if dis_al else f"🔔 {e['alarms']} alarme(s)"
             e["diag"] = (e["diag"] + " • " + at).strip(" •")
     evs.sort(key=lambda x: x["sort"])
+    if request.args.get("force") == "1":
+        dups_l = [f"✨ {e['cal']} : {e['title']} [{e['date']} {e['time']}]" for e in evs if e["is_extra_dup"]]
+        log_hist("🔄 Synchronisation flux .ics unifié", len(dups_l), tot_al if dis_al else 0, dups_l)
     for e in evs: e.pop("norm", None)
     MEM_CACHE = {"events": evs, "disable_alarms": dis_al, "total_alarms": tot_al}
     MEM_GZ = None
@@ -238,9 +246,7 @@ def google_clean():
                 if not pt: break
         MEM_CACHE = None; MEM_GZ = None
         if os.path.exists(PARSED_F): os.remove(PARSED_F)
-        hist = json.load(open(HIST_F, encoding="utf-8")) if os.path.exists(HIST_F) else []
-        hist.insert(0, {"ts": datetime.now().strftime("%d/%m/%Y %H:%M:%S"), "dups": d_dup, "alarms": d_al, "details": actions[:100]})
-        json.dump(hist[:50], open(HIST_F, "w", encoding="utf-8"), ensure_ascii=False)
+        log_hist("☁️ Purge directe Google Agenda", d_dup, d_al, actions)
         return jsonify({"ok": True, "deleted_dups": d_dup, "cleared_alarms": d_al})
     except Exception as e:
         return jsonify({"ok": False, "err": str(e)})
