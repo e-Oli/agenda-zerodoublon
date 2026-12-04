@@ -82,7 +82,7 @@ HTML = """<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Rada
 <div class="top"><input id="q" placeholder="🔍 Rechercher une ville, une activité, une date (ex: Tournai, brocante, 09/2024)..." oninput="render()" autofocus><button id="bdup" onclick="toggleDup()">🚨 Doublons même jour</button><button class="primary" onclick="syncNow()">🔄 Actualiser Google</button><button onclick="openCfg()">⚙️ Sous-agendas (.ics)</button></div>
 <div class="bar"><span id="stats">Chargement...</span><span id="al" class="alert"></span></div>
 <table><thead><tr><th onclick="sortBy('sort')">Date ↕</th><th onclick="sortBy('time')">Heure ↕</th><th onclick="sortBy('cal')">Agenda ↕</th><th onclick="sortBy('title')">Activité / Événement ↕</th><th>Lieu / Détails</th><th onclick="sortBy('diag')">Diagnostic ↕</th></tr></thead><tbody id="tb"></tbody></table>
-<dialog id="dlg"><h3>Sous-agendas Google (.ics) — 1 lien par ligne</h3><div style="display:flex;gap:8px;margin:12px 0"><input id="newUrl" type="password" placeholder="Coller un lien secret Google iCal..."><button class="primary" onclick="addU()">➕ Ajouter</button></div><div id="ulist" style="display:flex;flex-direction:column;gap:10px;max-height:320px;overflow-y:auto"></div><div style="text-align:right"><button onclick="dlg.close()">Annuler</button> </div></dialog>
+<dialog id="dlg"><h3>Sous-agendas Google (.ics) — 1 lien par ligne</h3><div style="display:flex;gap:8px;margin:12px 0"><input id="newUrl" type="password" placeholder="Coller un lien secret Google iCal..."><button class="primary" onclick="addU()">➕ Ajouter</button></div><div id="ulist" style="display:flex;flex-direction:column;gap:10px;max-height:320px;overflow-y:auto"></div><div style="text-align:right;margin-top:14px"><button onclick="document.getElementById(\x27dlg\x27).close()">Fermer</button></div></dialog>
 <script>
 let DATA=[], ONLY_DUP=false, ONLY_FUT=true, SORT_COL="sort", SORT_ASC=true;
 const TODAY=new Date().toISOString().slice(0,10);
@@ -114,13 +114,49 @@ function render(){
   document.getElementById("stats").textContent=`📊 ${n} événement(s) affiché(s) sur ${DATA.length} au total`;
   document.getElementById("al").textContent=dupShown?`🚨 ${dupShown} doublon(s) exact(s) dans cette vue !`:"✅ Aucun doublon exact dans cette vue";
 }
-async function openCfg(){ const r=await fetch("/api/urls"); const lines=(await r.text()).split("
-").filter(Boolean); const box=document.getElementById("ulist"); box.innerHTML=""; lines.forEach((u,i)=>{ const row=document.createElement("div"); row.style.cssText="background:#252a36;padding:12px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:10px"; const sp=document.createElement("span"); sp.style.cssText="font-family:monospace;color:#94a3b8;word-break:break-all"; sp.textContent="🔒 Sous-agenda #"+(i+1)+" : ••••••••••••••••••••"; const btns=document.createElement("div"); btns.style.cssText="display:flex;gap:6px;flex-shrink:0"; const b1=document.createElement("button"); b1.textContent="👁️"; b1.onclick=()=>{ sp.textContent=sp.textContent.includes("••")?u:"🔒 Sous-agenda #"+(i+1)+" : ••••••••••••••••••••"; }; const b2=document.createElement("button"); b2.textContent="🗑️"; b2.style.background="#7f1d1d"; b2.onclick=()=>delU(i); btns.append(b1,b2); row.append(sp,btns); box.append(row); }); dlg.showModal(); } async function addU(){ const u=document.getElementById("newUrl").value.trim(); if(!u)return; const r=await fetch("/api/urls"); const lines=(await r.text()).split("
-").filter(Boolean); lines.push(u); await fetch("/api/urls",{method:"POST",body:lines.join("
-")}); document.getElementById("newUrl").value=""; openCfg(); syncNow(); } async function delU(i){ const r=await fetch("/api/urls"); const lines=(await r.text()).split("
-").filter(Boolean); lines.splice(i,1); await fetch("/api/urls",{method:"POST",body:lines.join("
-")}); openCfg(); syncNow(); }
-async function saveCfg(){ await fetch("/api/urls",{method:"POST",body:document.getElementById("urls").value}); dlg.close(); syncNow(); }
+async function openCfg(){
+  const r=await fetch("/api/urls");
+  const lines=(await r.text()).split("\n").filter(Boolean);
+  const box=document.getElementById("ulist");
+  box.innerHTML="";
+  lines.forEach((u,i)=>{
+    const row=document.createElement("div");
+    row.style.cssText="background:#252a36;padding:12px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:10px";
+    const sp=document.createElement("span");
+    sp.style.cssText="font-family:monospace;color:#94a3b8;word-break:break-all";
+    sp.textContent="🔒 Sous-agenda #"+(i+1)+" : ••••••••••••••••••••";
+    const btns=document.createElement("div");
+    btns.style.cssText="display:flex;gap:6px;flex-shrink:0";
+    const b1=document.createElement("button");
+    b1.textContent="👁️";
+    b1.onclick=()=>{ sp.textContent=sp.textContent.includes("••")?u:"🔒 Sous-agenda #"+(i+1)+" : ••••••••••••••••••••"; };
+    const b2=document.createElement("button");
+    b2.textContent="🗑️";
+    b2.style.background="#7f1d1d";
+    b2.onclick=()=>delU(i);
+    btns.append(b1,b2);
+    row.append(sp,btns);
+    box.append(row);
+  });
+  document.getElementById("dlg").showModal();
+}
+async function addU(){
+  const u=document.getElementById("newUrl").value.trim();
+  if(!u) return;
+  const r=await fetch("/api/urls");
+  const lines=(await r.text()).split("\n").filter(Boolean);
+  lines.push(u);
+  await fetch("/api/urls",{method:"POST",body:lines.join("\n")});
+  document.getElementById("newUrl").value="";
+  openCfg(); syncNow();
+}
+async function delU(i){
+  const r=await fetch("/api/urls");
+  const lines=(await r.text()).split("\n").filter(Boolean);
+  lines.splice(i,1);
+  await fetch("/api/urls",{method:"POST",body:lines.join("\n")});
+  openCfg(); syncNow();
+}
 syncNow();
 </script></body></html>"""
 
