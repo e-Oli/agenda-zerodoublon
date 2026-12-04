@@ -12,7 +12,7 @@ source=("git+$url.git")
 sha256sums=('SKIP')
 
 package() {
-  cd "$srcdir/radar-agenda"
+  cd "$srcdir/agenda-zerodoublon"
   install -Dm755 radar-agenda-server.py "$pkgdir/usr/bin/agenda-zerodoublon-server"
   install -Dm644 index.html "$pkgdir/usr/share/agenda-zerodoublon/index.html"
   install -Dm644 agenda-zerodoublon.png "$pkgdir/usr/share/icons/hicolor/256x256/apps/agenda-zerodoublon.png"
