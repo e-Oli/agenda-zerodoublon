@@ -12,7 +12,7 @@ app = Flask(__name__)
 CONF = os.path.expanduser("~/.config/agenda-zerodoublon")
 URLS, SETTINGS, CACHE, HTML = [os.path.join(CONF, x) for x in ("urls.txt", "settings.json", "cache", "index.html")]
 os.makedirs(CACHE, exist_ok=True)
-MEM_CACHE = None; MEM_GZ = None; MEM_GZ = None; PARSED_F = os.path.join(CONF, "parsed_cache.json")
+MEM_CACHE = None; MEM_GZ = None; MEM_GZ = None; PARSED_F = os.path.join(CONF, "parsed_cache.json"); HIST_F = os.path.join(CONF, "history.json")
 
 def cfg():
     try: d = json.load(open(SETTINGS, encoding="utf-8"))
@@ -210,7 +210,7 @@ def google_clean():
         if creds.expired and creds.refresh_token:
             creds.refresh(Request()); open(tf, "w").write(creds.to_json())
         svc = build("calendar", "v3", credentials=creds)
-        seen_by_dt, d_dup, d_al = defaultdict(list), 0, 0
+        seen_by_dt, d_dup, d_al, actions = defaultdict(list), 0, 0, []
         for cal in svc.calendarList().list().execute().get("items", []):
             if cal.get("accessRole") not in ("owner", "writer"): continue
             cid = cal["id"]
@@ -227,7 +227,7 @@ def google_clean():
                     st = ev.get("start", {}).get("dateTime") or ev.get("start", {}).get("date") or ""
                     dt_k, nm = st[:16], norm(ev.get("summary", ""))
                     if any(nm == s or (abs(len(nm)-len(s)) <= 5 and nm[:4] == s[:4] and SequenceMatcher(None, nm, s).ratio() >= 0.88) for s in seen_by_dt[dt_k]):
-                        batch.add(svc.events().delete(calendarId=cid, eventId=ev["id"])); d_dup += 1; ops += 1; continue
+                        batch.add(svc.events().delete(calendarId=cid, eventId=ev["id"])); actions.append(f"🗑️ Doublon supprimé ({cal.get('summary','Agenda')}) : {ev.get('summary','Sans titre')} [{st[:16]}]"); d_dup += 1; ops += 1; continue
                     seen_by_dt[dt_k].append(nm)
                     if ev.get("reminders", {}).get("overrides"):
                         batch.add(svc.events().patch(calendarId=cid, eventId=ev["id"], body={"reminders": {"useDefault": True, "overrides": []}})); d_al += 1; ops += 1
@@ -238,8 +238,15 @@ def google_clean():
                 if not pt: break
         MEM_CACHE = None; MEM_GZ = None
         if os.path.exists(PARSED_F): os.remove(PARSED_F)
+        hist = json.load(open(HIST_F, encoding="utf-8")) if os.path.exists(HIST_F) else []
+        hist.insert(0, {"ts": datetime.now().strftime("%d/%m/%Y %H:%M:%S"), "dups": d_dup, "alarms": d_al, "details": actions[:100]})
+        json.dump(hist[:50], open(HIST_F, "w", encoding="utf-8"), ensure_ascii=False)
         return jsonify({"ok": True, "deleted_dups": d_dup, "cleared_alarms": d_al})
     except Exception as e:
         return jsonify({"ok": False, "err": str(e)})
+
+@app.route("/api/history")
+def api_history():
+    return jsonify(json.load(open(HIST_F, encoding="utf-8")) if os.path.exists(HIST_F) else [])
 
 if __name__ == "__main__": app.run(host="127.0.0.1", port=8765)
