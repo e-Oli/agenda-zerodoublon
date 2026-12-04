@@ -9,7 +9,7 @@ from datetime import datetime, date
 from collections import defaultdict
 from difflib import SequenceMatcher
 from icalendar import Calendar
-from flask import Flask, request, jsonify, send_file, Response
+from flask import Flask, request, jsonify, redirect, send_file, Response
 
 app = Flask(__name__)
 CONF = os.path.expanduser("~/.config/agenda-zerodoublon")
