@@ -26,7 +26,12 @@ def norm_title(t):
 def load_events():
     urls = [u.strip() for u in open(URL_FILE, encoding="utf-8", errors="ignore") if u.strip().startswith("http")] if os.path.exists(URL_FILE) else []
     blocks, errs = [], []
-    for i, u in enumerate(urls):
+    def _dl(a):
+        i,u=a; cf=os.path.join(CACHE_DIR,f"cal_{i}.ics")
+        try: d=urllib.request.urlopen(urllib.request.Request(u,headers={"User-Agent":"Mozilla/5.0"}),timeout=12).read(); open(cf,"wb").write(d); return d
+        except Exception: return open(cf,"rb").read() if os.path.exists(cf) else b""
+    with ThreadPoolExecutor(max_workers=8) as ex: blocks=[b for b in ex.map(_dl,enumerate(urls)) if b]
+    for i, u in enumerate([]):
         cf = os.path.join(CACHE_DIR, f"cal_{i}.ics")
         try:
             req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"})
@@ -77,7 +82,7 @@ HTML = """<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Rada
 <div class="top"><input id="q" placeholder="🔍 Rechercher une ville, une activité, une date (ex: Tournai, brocante, 09/2024)..." oninput="render()" autofocus><button id="bdup" onclick="toggleDup()">🚨 Doublons même jour</button><button class="primary" onclick="syncNow()">🔄 Actualiser Google</button><button onclick="openCfg()">⚙️ Sous-agendas (.ics)</button></div>
 <div class="bar"><span id="stats">Chargement...</span><span id="al" class="alert"></span></div>
 <table><thead><tr><th onclick="sortBy('sort')">Date ↕</th><th onclick="sortBy('time')">Heure ↕</th><th onclick="sortBy('cal')">Agenda ↕</th><th onclick="sortBy('title')">Activité / Événement ↕</th><th>Lieu / Détails</th><th onclick="sortBy('diag')">Diagnostic ↕</th></tr></thead><tbody id="tb"></tbody></table>
-<dialog id="dlg"><h3>Sous-agendas Google (.ics) — 1 lien par ligne</h3><div style="display:flex;gap:8px;margin:12px 0"><input id="newUrl" type="password" placeholder="Coller un lien secret Google iCal..."><button class="primary" onclick="addU()">➕ Ajouter</button></div><div id="ulist" style="display:flex;flex-direction:column;gap:10px;max-height:320px;overflow-y:auto"></div><div style="text-align:right"><button onclick="dlg.close()">Annuler</button> <button class="primary" onclick="saveCfg()">Enregistrer & Synchroniser</button></div></dialog>
+<dialog id="dlg"><h3>Sous-agendas Google (.ics) — 1 lien par ligne</h3><div style="display:flex;gap:8px;margin:12px 0"><input id="newUrl" type="password" placeholder="Coller un lien secret Google iCal..."><button class="primary" onclick="addU()">➕ Ajouter</button></div><div id="ulist" style="display:flex;flex-direction:column;gap:10px;max-height:320px;overflow-y:auto"></div><div style="text-align:right"><button onclick="dlg.close()">Annuler</button> </div></dialog>
 <script>
 let DATA=[], ONLY_DUP=false, ONLY_FUT=true, SORT_COL="sort", SORT_ASC=true;
 const TODAY=new Date().toISOString().slice(0,10);
@@ -110,7 +115,7 @@ function render(){
   document.getElementById("al").textContent=dupShown?`🚨 ${dupShown} doublon(s) exact(s) dans cette vue !`:"✅ Aucun doublon exact dans cette vue";
 }
 async function openCfg(){ const r=await fetch("/api/urls"); const lines=(await r.text()).split("
-").filter(Boolean); document.getElementById("ulist").innerHTML=lines.map((u,i)=>`<div style="background:#252a36;padding:12px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:10px"><span id="s_${i}" style="font-family:monospace;color:#94a3b8">🔒 Sous-agenda #${i+1} : ••••••••••••••••••••</span><div style="display:flex;gap:6px"><button onclick="let e=document.getElementById('s_${i}');e.textContent=e.textContent.includes('••')?'${u}':'🔒 Sous-agenda #${i+1} : ••••••••••••••••••••'">👁️</button><button style="background:#7f1d1d" onclick="delU(${i})">🗑️</button></div></div>`).join(""); dlg.showModal(); } async function addU(){ const u=document.getElementById("newUrl").value.trim(); if(!u)return; const r=await fetch("/api/urls"); const lines=(await r.text()).split("
+").filter(Boolean); document.getElementById("ulist").innerHTML=lines.map((u,i)=>`<div style="background:#252a36;padding:12px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:10px"><span id="s_${i}" style="font-family:monospace;color:#94a3b8">🔒 Sous-agenda #${i+1} : ••••••••••••••••••••</span><div style="display:flex;gap:6px"><button onclick="let e=this.parentElement.previousElementSibling;e.textContent=e.dataset.v==="1"?(e.dataset.v="0","🔒 Sous-agenda #"+(i+1)+" : ••••••••••••••••••••") :(e.dataset.v="1",u)">👁️</button><button style="background:#7f1d1d" onclick="delU(${i})">🗑️</button></div></div>`).join(""); dlg.showModal(); } async function addU(){ const u=document.getElementById("newUrl").value.trim(); if(!u)return; const r=await fetch("/api/urls"); const lines=(await r.text()).split("
 ").filter(Boolean); lines.push(u); await fetch("/api/urls",{method:"POST",body:lines.join("
 ")}); document.getElementById("newUrl").value=""; openCfg(); syncNow(); } async function delU(i){ const r=await fetch("/api/urls"); const lines=(await r.text()).split("
 ").filter(Boolean); lines.splice(i,1); await fetch("/api/urls",{method:"POST",body:lines.join("
