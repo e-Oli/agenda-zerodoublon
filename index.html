@@ -29,7 +29,7 @@ dialog::backdrop{background:rgba(0,0,0,0.7)}
 <div class="bar"><span id="stats">Chargement instantané...</span><span id="al" class="alert"></span></div>
 <table><thead><tr><th onclick="sortBy(\x27sort\x27)">Date ↕</th><th onclick="sortBy(\x27time\x27)">Heure ↕</th><th onclick="sortBy(\x27cal\x27)">Agenda ↕</th><th onclick="sortBy(\x27title\x27)">Activité / Événement ↕</th><th>Lieu / Détails</th><th onclick="sortBy(\x27diag\x27)">Diagnostic ↕</th></tr></thead><tbody id="tb"></tbody></table>
 <dialog id="dlg">
-  <h3 style="margin-top:0;color:#38bdf8">⚙️ Sous-agendas Google (.ics)</h3>
+  <h3 id="dlgTitle" style="margin-top:0;color:#38bdf8">⚙️ Sous-agendas Google (.ics)</h3>
   <div style="display:flex;gap:8px;margin:12px 0 16px 0">
     <input id="nu" type="text" autocomplete="off" style="-webkit-text-security:disc" placeholder="Coller ici une adresse secrète au format iCal (https://google.com...)...">
     <button class="primary" onclick="addU()">+ Ajouter</button>
@@ -70,7 +70,7 @@ function render(){
 async function openCfg(){
   const d=document.getElementById("dlg"); if(d.open){ d.close(); return; }
   const items=await (await fetch("/api/urls")).json();
-  const box=document.getElementById("ul"); box.innerHTML="";
+  document.getElementById("dlgTitle").textContent=`⚙️ Sous-agendas Google (.ics) — ${items.length} programmé${items.length>1?"s":""}`; const box=document.getElementById("ul"); box.innerHTML="";
   items.forEach((it,i)=>{
     const row=document.createElement("div"); row.className="card";
     const sp=document.createElement("span"); sp.style.cssText="font-family:Noto Sans,sans-serif;color:#94a3b8;word-break:break-all;font-size:14px;font-style:normal";
