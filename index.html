@@ -1,5 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Radar Agenda — Loupe & Doublons</title>
-<style>
+<style>*{box-sizing:border-box}::-webkit-scrollbar{width:8px}::-webkit-scrollbar-track{background:#12141a}::-webkit-scrollbar-thumb{background:#334155;border-radius:4px}
 body{background:#12141a;color:#e6e9ef;font-family:"Noto Sans",sans-serif;margin:0;padding:18px}
 .top{display:flex;gap:10px;align-items:center;margin-bottom:12px;position:sticky;top:0;background:#12141a;padding:8px 0;z-index:10;flex-wrap:wrap}
 input{flex:1;min-width:260px;background:#1c2029;color:#fff;border:2px solid #38bdf8;border-radius:10px;padding:11px 14px;font-size:15px;outline:none}
@@ -24,7 +24,7 @@ dialog::backdrop{background:rgba(0,0,0,0.7)}
   <button id="bfut" class="primary" onclick="toggleFut()">📅 À venir</button>
   <button id="bdup" onclick="toggleDup()">🚨 Doublons exacts</button>
   <button class="primary" onclick="syncNow(true)">🔄 Actualiser Google</button>
-  <button onclick="openCfg()">⚙️ Sous-agendas (.ics)</button>
+  <button onclick="openCfg()">⚙️ Sous-agendas (.ics)</button><button style="background:#7f1d1d;border-color:#991b1b" onclick="window.close()" title="Fermer l application">✕</button>
 </div>
 <div class="bar"><span id="stats">Chargement instantané...</span><span id="al" class="alert"></span></div>
 <table><thead><tr><th onclick="sortBy(\x27sort\x27)">Date ↕</th><th onclick="sortBy(\x27time\x27)">Heure ↕</th><th onclick="sortBy(\x27cal\x27)">Agenda ↕</th><th onclick="sortBy(\x27title\x27)">Activité / Événement ↕</th><th>Lieu / Détails</th><th onclick="sortBy(\x27diag\x27)">Diagnostic ↕</th></tr></thead><tbody id="tb"></tbody></table>
@@ -32,7 +32,7 @@ dialog::backdrop{background:rgba(0,0,0,0.7)}
   <h3 style="margin-top:0;color:#38bdf8">⚙️ Sous-agendas Google (.ics)</h3>
   <div style="display:flex;gap:8px;margin:12px 0 16px 0">
     <input id="nu" type="password" placeholder="Coller ici une adresse secrète au format iCal (https://google.com...)...">
-    <button class="primary" onclick="addU()">➕ Ajouter</button>
+    <button class="primary" onclick="addU()">+ Ajouter</button>
   </div>
   <div id="ul" style="max-height:320px;overflow-y:auto"></div>
   <div style="text-align:right;margin-top:14px"><button onclick="document.getElementById(\x27dlg\x27).close()">Fermer</button></div>
@@ -73,7 +73,7 @@ async function openCfg(){
   lines.forEach((u,i)=>{
     const row=document.createElement("div"); row.className="card";
     const sp=document.createElement("span"); sp.style.cssText="font-family:monospace;color:#94a3b8;word-break:break-all;font-size:13px";
-    sp.textContent="🔒 Sous-agenda #"+(i+1)+" : ••••••••••••••••••••••••••••••••";
+    const calName=DATA.find(e=>e.cal)?.cal || ("Sous-agenda #"+(i+1)); sp.innerHTML="<b style=color:#e2e8f0>📅 Sous-agenda #"+(i+1)+"</b><br><span style=color:#64748b>🔒 ••••••••••••••••••••••••••••••••</span>";
     const btns=document.createElement("div"); btns.style.cssText="display:flex;gap:6px;flex-shrink:0";
     const b1=document.createElement("button"); b1.textContent="👁️";
     b1.onclick=()=>{ sp.textContent=sp.textContent.includes("••")?u:"🔒 Sous-agenda #"+(i+1)+" : ••••••••••••••••••••"; };
