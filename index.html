@@ -168,7 +168,7 @@ async function openNewEv(){
   const sel=document.getElementById("evCalSel");sel.style.display="inline-block";sel.innerHTML="<option value='primary'>Agenda principal</option>";
   document.getElementById("evDelBtn").style.display="none";
   document.getElementById("evT").value="";document.getElementById("evD").value=TODAY;document.getElementById("evH").value="";document.getElementById("evHe").value="";document.getElementById("evL").value="";document.getElementById("evDesc").value="";document.getElementById("evSt").textContent="";document.getElementById("evDupWarn").style.display="none";
-  document.getElementById("mapWrap").style.display="none";document.getElementById("addrSug").style.display="none";document.getElementById("evdlg").showModal();autoGrow(document.getElementById("evDesc"));
+  document.getElementById("addrSug").style.display="none";document.getElementById("evdlg").showModal();autoGrow(document.getElementById("evDesc"));
   const cals=await(await fetch("/api/calendars-writable")).json();
   if(cals.length)sel.innerHTML=cals.map(c=>`<option value="${c.id}">${c.name}</option>`).join("");
 }
@@ -177,7 +177,7 @@ function openEv(i){
   document.getElementById("evCalSel").style.display="none";document.getElementById("evDelBtn").style.display="inline-block";document.getElementById("evDupWarn").style.display="none";
   document.getElementById("evCal").textContent="✏️ "+CUR_EV.cal;
   document.getElementById("evT").value=CUR_EV.title||"";document.getElementById("evD").value=(CUR_EV.sort||"").slice(0,10);const pts=(CUR_EV.time||"").split(" – ");document.getElementById("evH").value=CUR_EV.time==="Journée"?"":(pts[0]||"");document.getElementById("evHe").value=pts[1]||"";if(pts[0]&&!pts[1])autoEnd();document.getElementById("evL").value=formatAddr(CUR_EV.loc||"");document.getElementById("evDesc").value=CUR_EV.desc||"";document.getElementById("evSt").textContent="";
-  document.getElementById("mapWrap").style.display="none";document.getElementById("addrSug").style.display="none";document.getElementById("evdlg").showModal();autoGrow(document.getElementById("evDesc"));
+  document.getElementById("addrSug").style.display="none";document.getElementById("evdlg").showModal();autoGrow(document.getElementById("evDesc"));
 }
 async function saveEv(action){
   const st=document.getElementById("evSt");st.textContent="⏳ Enregistrement...";
