@@ -20,6 +20,7 @@ body.light td{border-bottom:1px solid #e2e8f0;color:#1e293b}body.light dialog{ba
     <div style="font-size:12px;color:#94a3b8">Tes agendas sont fusionnés sans doublons et sans alarmes — prêts pour ton appli d'agenda ou Google.</div></div></div>
   <div style="text-align:right"><div id="clock" style="font-size:15px;font-weight:bold;color:#38bdf8"></div><div style="font-size:11px;color:#64748b">✨ Co-créé par e-Oli &amp; Gemini</div></div></div>
 <div class="top">
+  <button class="muted" title="Créer un nouveau rendez-vous avec détection anti-doublon en direct" onclick="openNewEv()">➕ Nouveau</button>
   <input id="q" placeholder="🔍 Rechercher une ville, une activité, une date..." oninput="render()" autofocus>
   <button id="bfut" class="primary" title="Basculer entre Dès aujourd'hui et Tout l'historique" onclick="toggleFut()">📅 Dès aujourd'hui</button>
   <button id="bzd" class="muted" title="Cliquer pour changer de vue : Doublons masqués → Doublons seuls → Tout afficher" onclick="toggleInspectDup()">🔍 Doublons (0)</button>

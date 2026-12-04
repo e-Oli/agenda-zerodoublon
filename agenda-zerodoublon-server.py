@@ -256,4 +256,50 @@ def google_clean():
 def api_history():
     return jsonify(json.load(open(HIST_F, encoding="utf-8")) if os.path.exists(HIST_F) else [])
 
+@app.route("/api/calendars-writable")
+def api_cals_writable():
+    tf = os.path.join(CONF, "token.json")
+    if not os.path.exists(tf): return jsonify([])
+    try:
+        from google.oauth2.credentials import Credentials
+        from google.auth.transport.requests import Request
+        from googleapiclient.discovery import build
+        creds = Credentials.from_authorized_user_file(tf, ["https://googleapis.com"])
+        if creds.expired and creds.refresh_token:
+            creds.refresh(Request()); open(tf, "w").write(creds.to_json())
+        svc = build("calendar", "v3", credentials=creds)
+        return jsonify([{"id": c["id"], "name": c.get("summary","Agenda")} for c in svc.calendarList().list().execute().get("items", []) if c.get("accessRole") in ("owner", "writer")])
+    except Exception:
+        return jsonify([])
+
+@app.route("/api/event-create", methods=["POST"])
+def api_event_create():
+    global MEM_CACHE, MEM_GZ
+    b = request.get_json(silent=True) or {}
+    cid, t, d, h, loc, desc = b.get("cal_id","primary"), b.get("title","").strip(), b.get("date",""), b.get("time",""), b.get("loc",""), b.get("desc","")
+    if not t or len(d) != 10: return jsonify({"ok": False, "err": "Titre et date obligatoires"})
+    tf = os.path.join(CONF, "token.json")
+    if not os.path.exists(tf): return jsonify({"ok": False, "err": "Connecte Google Agenda pour créer un événement"})
+    try:
+        from google.oauth2.credentials import Credentials
+        from google.auth.transport.requests import Request
+        from googleapiclient.discovery import build
+        creds = Credentials.from_authorized_user_file(tf, ["https://googleapis.com"])
+        if creds.expired and creds.refresh_token:
+            creds.refresh(Request()); open(tf, "w").write(creds.to_json())
+        svc = build("calendar", "v3", credentials=creds)
+        body = {"summary": t, "location": loc, "description": desc, "reminders": {"useDefault": False, "overrides": []}}
+        if ":" in h:
+            body["start"] = {"dateTime": f"{d}T{h}:00", "timeZone": "Europe/Brussels"}
+            body["end"] = {"dateTime": f"{d}T{h}:00", "timeZone": "Europe/Brussels"}
+        else:
+            body["start"] = {"date": d}; body["end"] = {"date": d}
+        svc.events().insert(calendarId=cid, body=body).execute()
+        log_hist("➕ Nouveau rendez-vous créé", 0, 0, [f"{t} [{d} {h}]"])
+        MEM_CACHE = None; MEM_GZ = None
+        if os.path.exists(PARSED_F): os.remove(PARSED_F)
+        return jsonify({"ok": True})
+    except Exception as e:
+        return jsonify({"ok": False, "err": str(e)})
+
 if __name__ == "__main__": app.run(host="127.0.0.1", port=8765)
