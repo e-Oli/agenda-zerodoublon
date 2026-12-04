@@ -173,6 +173,11 @@ async function saveEv(action){
   const r=await(await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})).json();
   if(r.ok){document.getElementById("evdlg").close();syncNow(true)}else{st.textContent="❌ "+(r.err||"Erreur")}
 }
+let DATA=[],CUR_LIST=[],CUR_EV=null,MAX_ROWS=300,ONLY_FUT=true,ONLY_DUP=false,HIDE_DUP=false,SORT_COL="sort",SORT_ASC=true;
+const TODAY=new Date().toISOString().slice(0,10);
+const PAL=["#38bdf8","#34d399","#fbbf24","#f472b6","#a78bfa","#fb923c","#2dd4bf","#f87171"];
+function getCol(c){let h=0;for(let i=0;i<(c||"").length;i++)h=(h*31+c.charCodeAt(i))>>>0;return PAL[h%PAL.length]}
+function sortBy(col){if(SORT_COL===col)SORT_ASC=!SORT_ASC;else{SORT_COL=col;SORT_ASC=true}DATA.sort((a,b)=>{const va=(a[col]||"").toString(),vb=(b[col]||"").toString();return SORT_ASC?va.localeCompare(vb):vb.localeCompare(va)});render()}
 function render(){
   const q=document.getElementById("q").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
   let h="",n=0,sup=0,dup=0;CUR_LIST=[];
