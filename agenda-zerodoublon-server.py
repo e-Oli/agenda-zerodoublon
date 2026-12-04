@@ -50,13 +50,14 @@ def index(): return send_file(HTML)
 
 @app.route("/api/settings", methods=["GET", "POST"])
 def api_settings():
+    global MEM_CACHE
     c = cfg()
     if request.method == "POST":
         b = request.get_json(silent=True) or {}
         if "disable_alarms" in b: c["disable_alarms"] = bool(b["disable_alarms"])
         MEM_CACHE = None
         if "disabled_urls" in b: c["disabled_urls"] = list(b["disabled_urls"])
-        global MEM_CACHE; MEM_CACHE = None
+        MEM_CACHE = None
         save_cfg(c)
     return jsonify(c)
 @app.route("/api/events")
@@ -145,10 +146,11 @@ def clean_ics():
 
 @app.route("/api/urls", methods=["GET", "POST"])
 def api_urls():
+    global MEM_CACHE
     c = cfg()
     if request.method == "POST":
         open(URLS, "w", encoding="utf-8").write(request.get_data(as_text=True).strip() + chr(10))
-        global MEM_CACHE; MEM_CACHE = None
+        MEM_CACHE = None
     for f in os.listdir(CACHE): os.remove(os.path.join(CACHE, f))
     return "OK"
     urls = [u.strip() for u in open(URLS, encoding="utf-8", errors="ignore") if u.strip().startswith("http")] if os.path.exists(URLS) else []
@@ -215,7 +217,7 @@ def google_clean():
                     del_al += 1
             pt = res.get("nextPageToken")
             if not pt: break
-    global MEM_CACHE; MEM_CACHE = None
+    MEM_CACHE = None
     for f in os.listdir(CACHE): os.remove(os.path.join(CACHE, f))
     return jsonify({"ok": True, "deleted_dups": del_dup, "cleared_alarms": del_al})
 
