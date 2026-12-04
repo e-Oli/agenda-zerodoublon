@@ -66,43 +66,7 @@ function render(){
   document.getElementById("stats").textContent=`📊 ${n} événement(s) affiché(s) sur ${DATA.length} au total`;
   document.getElementById("al").textContent=dupShown?`🚨 ${dupShown} doublon(s) exact(s) dans cette vue !`:"✅ Aucun doublon exact dans cette vue";
 }
-async function openCfg(){const d=document.getElementById("dlg");if(d.open){d.close();return;}
-  const r=await fetch("/api/urls");
-  const items=await r.json();
-  const box=document.getElementById("ul");
-  box.innerHTML="";
-  const cols=["#38bdf8","#34d399","#fbbf24","#a78bfa","#f472b6","#60a5fa","#fb923c"];
-  items.forEach((it,i)=>{
-    const c=cols[i%cols.length];
-    const row=document.createElement("div");
-    row.style.cssText="background:#1c212e;border:1px solid #2b3346;border-left:4px solid "+c+";padding:14px 16px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:10px";
-    const info=document.createElement("div");
-    info.style.cssText="display:flex;flex-direction:column;gap:6px;overflow:hidden";
-    const title=document.createElement("div");
-    title.style.cssText="font-family:Noto Sans,sans-serif;font-size:15px;font-weight:bold;color:#f1f5f9;display:flex;align-items:center;gap:8px";
-    title.innerHTML="<span>"+it.name+"</span><span style="background:rgba(56,189,248,0.15);color:"+c+";border:1px solid "+c+"44;padding:2px 9px;border-radius:99px;font-size:12px">"+it.count+" événements</span>";
-    const sec=document.createElement("div");
-    sec.style.cssText="font-family:monospace;color:#64748b;word-break:break-all;font-size:12px";
-    sec.textContent="🔒 ••••••••••••••••••••••••••••••••••••••••";
-    info.append(title,sec);
-    const btns=document.createElement("div");
-    btns.style.cssText="display:flex;gap:8px;flex-shrink:0";
-    const b1=document.createElement("button");
-    b1.style.cssText="width:36px;height:36px;padding:0;border-radius:8px";
-    b1.title="Afficher / masquer le lien secret";
-    b1.textContent="👁️";
-    b1.onclick=()=>{const h=sec.textContent.includes("••");sec.textContent=h?it.url:"🔒 ••••••••••••••••••••••••••••••••••••••••";sec.style.color=h?c:"#64748b";};
-    const b2=document.createElement("button");
-    b2.style.cssText="width:36px;height:36px;padding:0;border-radius:8px;background:#7f1d1d;border-color:#991b1b";
-    b2.title="Supprimer ce sous-agenda";
-    b2.textContent="🗑️";
-    b2.onclick=()=>delU(i);
-    btns.append(b1,b2);
-    row.append(info,btns);
-    box.append(row);
-  });
-  d.show();
-}
+async function openCfg(){const d=document.getElementById("dlg");if(d.open){d.close();return;}const r=await fetch("/api/urls");const items=await r.json();const box=document.getElementById("ul");box.innerHTML="";items.forEach((it,i)=>{const row=document.createElement("div");row.className="card";const sp=document.createElement("span");sp.style.cssText="font-family:monospace;color:#94a3b8;word-break:break-all;font-size:13px";sp.innerHTML="<b style=color:#38bdf8>📅 "+it.name+" ("+it.count+" év.)</b><br>🔒 ••••••••••••••••••••••••••••••••";const btns=document.createElement("div");btns.style.cssText="display:flex;gap:6px;flex-shrink:0";const b1=document.createElement("button");b1.textContent="👁️";b1.onclick=()=>{sp.innerHTML=sp.innerHTML.includes("••")?("<b style=color:#38bdf8>📅 "+it.name+"</b><br>"+it.url):("<b style=color:#38bdf8>📅 "+it.name+" ("+it.count+" év.)</b><br>🔒 ••••••••••••••••••••••••••••••••");};const b2=document.createElement("button");b2.textContent="🗑️";b2.style.background="#7f1d1d";b2.onclick=()=>delU(i);btns.append(b1,b2);row.append(sp,btns);box.append(row);});d.show();}
 async function addU(){
   const u=document.getElementById("nu").value.trim(); if(!u) return;
   const r=await fetch("/api/urls"); const lines=(await r.text()).split("\n").filter(Boolean);
