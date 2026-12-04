@@ -346,4 +346,13 @@ def api_event_update():
     except Exception as e:
         return jsonify({"ok": False, "err": str(e)})
 
+@app.route("/api/gmaps")
+def api_gmaps():
+    for br in ("firefox", "librewolf", "floorp", "brave", "chromium", "google-chrome-stable", "vivaldi-stable"):
+        if shutil.which(br):
+            subprocess.Popen([br, "--new-window", "https://https://google.com/maps/"])
+            return jsonify({"ok": True, "browser": br})
+    subprocess.Popen(["xdg-open", "https://https://google.com/maps/"])
+    return jsonify({"ok": True})
+
 if __name__ == "__main__": app.run(host="127.0.0.1", port=8765)
