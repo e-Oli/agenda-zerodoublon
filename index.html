@@ -136,36 +136,15 @@ function pickAddr(addr,lat,lon){
 }
 async function showEmbeddedMap(srv){
   const raw=extractStreetAddr(document.getElementById("evL").value.trim()||"Tournai, Belgique");
-  const wrap=document.getElementById("mapWrap"),fr=document.getElementById("mapFrame"),st=document.getElementById("mapStatus");
-  wrap.style.display="block";
-  if(srv==="gmaps"){
-    st.textContent="📍 Google Maps : "+raw;
-    fr.src="https://google.com"+encodeURIComponent(raw)+"&output=embed";
-    return;
-  }
-  st.textContent="🗺️ OpenStreetMap : "+raw;
-  const osmQ=new URLSearchParams({query:raw,zoom:"18"}).toString();
-  fr.src="https://openstreetmap.org?"+osmQ;
-}
-function extractStreetAddr(s){
-  const f=formatAddr(s);
-  const m=f.match(/(?:^|[\s,\-"(\x27])(grand[-\s]?place|rue|avenue|av\.|boulevard|bd\.|place|chauss[ée]e|chemin|all[ée]e|impasse|quai|dr[èe]ve|clos|sentier|route|square|voie|passage|esplanade|parvis|faubourg|cours|venelle|pl\.|ch\.)\b(.*)/i);
-  return m?(m[1]+m[2]).trim():f;
-}
-function formatAddr(s){
-  if(!s)return "";
-  return s.replace(/"([^"]+)"\s*/g,"$1, ").replace(/([A-Za-zÀ-ÿ])(\d)/g,"$1 $2").replace(/(\d)([A-Za-zÀ-ÿ]{2,})/g,"$1 $2").replace(/\b(de|du|des|au|aux|à|a|le|la|les)(l\x27)/gi,"$1 $2").replace(/\s+,/g,",").replace(/,\s*,/g,",").replace(/\s{2,}/g," ").trim();
-}
-function showEmbeddedMap(srv){
-  const raw=extractStreetAddr(document.getElementById("evL").value.trim()||"Tournai, Belgique");
+  const pop="popup=yes,width=920,height=680,left=260,top=140,resizable=yes,scrollbars=yes";
   if(srv==="osm"){
     const osmQ=new URLSearchParams({query:raw,zoom:"18"}).toString();
-    window.open("https://openstreetmap.org?"+osmQ,"_blank","noopener");
+    window.open("https://openstreetmap.org?"+osmQ,"osm_win",pop);
     return;
   }
   if(srv==="route"){
-    const rQ=new URLSearchParams({route:";"+raw}).toString();
-    window.open("https://openstreetmap.org?"+rQ,"_blank","noopener");
+    const rQ=new URLSearchParams({to:raw}).toString();
+    window.open("https://openstreetmap.org?"+rQ,"osm_route",pop);
     return;
   }
   const wrap=document.getElementById("mapWrap"),fr=document.getElementById("mapFrame"),st=document.getElementById("mapStatus");
