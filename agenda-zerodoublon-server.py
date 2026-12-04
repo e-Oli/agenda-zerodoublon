@@ -207,6 +207,7 @@ def google_auth():
 
 @app.route("/api/google-clean", methods=["POST"])
 def google_clean():
+    b = request.get_json(silent=True) or {}; do_dup, do_al = b.get("dups", True), b.get("alarms", True)
     global MEM_CACHE, MEM_GZ
     try:
         from google.oauth2.credentials import Credentials
@@ -222,7 +223,7 @@ def google_clean():
         for cal in svc.calendarList().list().execute().get("items", []):
             if cal.get("accessRole") not in ("owner", "writer"): continue
             cid = cal["id"]
-            if cal.get("defaultReminders"):
+            if do_al and cal.get("defaultReminders"):
                 svc.calendarList().patch(calendarId=cid, body={"defaultReminders": []}).execute(); d_al += 1
             pt = None
             while True:
@@ -234,10 +235,10 @@ def google_clean():
                     if ev.get("status") == "cancelled": continue
                     st = ev.get("start", {}).get("dateTime") or ev.get("start", {}).get("date") or ""
                     dt_k, nm = st[:16], norm(ev.get("summary", ""))
-                    if any(nm == s or (abs(len(nm)-len(s)) <= 5 and nm[:4] == s[:4] and SequenceMatcher(None, nm, s).ratio() >= 0.88) for s in seen_by_dt[dt_k]):
+                    if do_dup and any(nm == s or (abs(len(nm)-len(s)) <= 5 and nm[:4] == s[:4] and SequenceMatcher(None, nm, s).ratio() >= 0.88) for s in seen_by_dt[dt_k]):
                         batch.add(svc.events().delete(calendarId=cid, eventId=ev["id"])); actions.append(f"🗑️ Doublon supprimé ({cal.get('summary','Agenda')}) : {ev.get('summary','Sans titre')} [{st[:16]}]"); d_dup += 1; ops += 1; continue
                     seen_by_dt[dt_k].append(nm)
-                    if ev.get("reminders", {}).get("overrides"):
+                    if do_al and ev.get("reminders", {}).get("overrides"):
                         batch.add(svc.events().patch(calendarId=cid, eventId=ev["id"], body={"reminders": {"useDefault": True, "overrides": []}})); d_al += 1; ops += 1
                 if ops:
                     batch.execute()
