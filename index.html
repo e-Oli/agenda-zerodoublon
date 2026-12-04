@@ -24,7 +24,8 @@ body.light td{border-bottom:1px solid #e2e8f0;color:#1e293b}body.light dialog{ba
   <button id="bfut" class="primary" title="Basculer entre Dès aujourd'hui et Tout l'historique" onclick="toggleFut()">📅 Dès aujourd'hui</button>
   <button id="bzd" class="muted" title="Cliquer pour changer de vue : Doublons masqués → Doublons seuls → Tout afficher" onclick="cycleDupMode()">✨ Doublons masqués</button>
   <button id="balarm" class="muted" title="Couper ou réactiver toutes les sonneries/rappels" onclick="toggleAlarms()">🔕 Sans alarmes</button>
-  <button class="primary" title="Re-télécharger et synchroniser les agendas" onclick="syncAndClean()">🔄 Actualiser</button>
+  <button class="primary" title="Re-télécharger et synchroniser les agendas" onclick="syncNow(true)">🔄 Actualiser</button>
+  <button class="primary" title="Nettoyer définitivement les doublons et alarmes (en ligne sur Google + flux unifié)" onclick="syncAndClean()">🧹 Nettoyer tout</button>
   
   <button title="Gérer les sous-agendas (.ics), l'export unifié, l'historique et le thème" onclick="openCfg()">⚙️ Options</button>
 </div>
