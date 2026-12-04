@@ -166,8 +166,8 @@ def google_auth():
     conf = os.path.expanduser("~/.config/agenda-zerodoublon")
     creds_p, tok_p = conf+"/credentials.json", conf+"/token.json"
     if not os.path.exists(creds_p): return jsonify({"ok": False, "err": "credentials.json manquant"}), 400
-    flow = InstalledAppFlow.from_client_secrets_file(creds_p, ["https://googleapis.com"])
-    creds = flow.run_local_server(port=0)
+    flow = InstalledAppFlow.from_client_secrets_file(creds_p, ["https://www.googleapis.com/auth/calendar"])
+    creds = flow.run_local_server(port=0, success_message="<html><body style=font-family:sans-serif;text-align:center;padding:60px;background:#12141a;color:#34d399><h2>✅ Connexion Google réussie !</h2><p style=color:#94a3b8>Cette fenêtre va se fermer automatiquement...</p><script>setTimeout(()=>window.close(),1200)</script></body></html>")
     open(tok_p, "w").write(creds.to_json())
     return jsonify({"ok": True})
 
@@ -179,7 +179,7 @@ def google_clean():
     conf = os.path.expanduser("~/.config/agenda-zerodoublon")
     tok_p = conf+"/token.json"
     if not os.path.exists(tok_p): return jsonify({"ok": False, "err": "Non connecté à Google"}), 400
-    creds = Credentials.from_authorized_user_file(tok_p, ["https://googleapis.com"])
+    creds = Credentials.from_authorized_user_file(tok_p, ["https://www.googleapis.com/auth/calendar"])
     if creds.expired and creds.refresh_token:
         creds.refresh(Request()); open(tok_p, "w").write(creds.to_json())
     svc = build("calendar", "v3", credentials=creds)

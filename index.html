@@ -65,8 +65,10 @@ async function delU(i){const l=(await(await fetch("/api/urls")).json()).map(x=>x
 function toggleTheme(){const l=document.body.classList.toggle("light");localStorage.setItem("theme",l?"light":"dark");document.getElementById("btheme").textContent=l?"🌙":"☀️"}
 if(localStorage.getItem("theme")==="light"){document.body.classList.add("light");document.getElementById("btheme").textContent="🌙"}
 
-async function checkGoogle(){const s=await(await fetch("/api/google-status")).json();const b=document.getElementById("bgoog");if(!s.has_creds){b.style.display="none";return}b.textContent=s.connected?"☁️ Nettoyer sur Google":"🔑 Connecter Google"}
-async function runGoogle(){const s=await(await fetch("/api/google-status")).json();const b=document.getElementById("bgoog");if(!s.connected){b.textContent="⏳ Autorisation navigateur...";const r=await(await fetch("/api/google-auth",{method:"POST"})).json();if(r.ok)checkGoogle();return}if(!confirm("Supprimer définitivement les doublons exacts et retirer toutes les alarmes directement sur ton compte Google Agenda ?"))return;b.textContent="⏳ Nettoyage Google en cours...";const r=await(await fetch("/api/google-clean",{method:"POST"})).json();b.textContent="☁️ Nettoyer sur Google";if(r.ok){alert(`✅ Nettoyage Google terminé !
+async function checkGoogle(){const s=await(await fetch("/api/google-status")).json();const b=document.getElementById("bgoog");if(!s.has_creds){b.textContent="☁️ Configurer Google";return}b.textContent=s.connected?"☁️ Nettoyer sur Google":"🔑 Connecter Google"}
+async function runGoogle(){const s=await(await fetch("/api/google-status")).json();const b=document.getElementById("bgoog");if(!s.has_creds){alert("Pour nettoyer directement sur Google Agenda (PC + Mobile) :
+1. Crée un ID client OAuth (Application de bureau) sur Google Cloud Console
+2. Place le fichier credentials.json dans ~/.config/agenda-zerodoublon/");return}if(!s.connected){b.textContent="⏳ Autorisation navigateur...";const r=await(await fetch("/api/google-auth",{method:"POST"})).json();if(r.ok)checkGoogle();return}if(!confirm("Supprimer définitivement les doublons exacts et retirer toutes les alarmes directement sur ton compte Google Agenda ?"))return;b.textContent="⏳ Nettoyage Google en cours...";const r=await(await fetch("/api/google-clean",{method:"POST"})).json();b.textContent="☁️ Nettoyer sur Google";if(r.ok){alert(`✅ Nettoyage Google terminé !
 • ${r.deleted_dups} doublon(s) supprimé(s) sur Google
 • ${r.cleared_alarms} événement(s) sans alarme`);syncNow(true)}}
 checkGoogle();
