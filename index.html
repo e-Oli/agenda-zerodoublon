@@ -80,7 +80,7 @@ body.light dialog .card,body.light dialog details{background:#f8fafc!important;c
   <div style="display:flex;gap:12px;flex-wrap:wrap"><label style="width:170px;font-size:13px;color:#94a3b8">📅 Date<input id="evD" type="date" onchange="checkDupLive()" style="width:100%;margin-top:4px"></label><label style="width:130px;font-size:13px;color:#94a3b8">🕒 Début<input id="evH" type="time" onchange="autoEnd();checkDupLive()" style="width:100%;margin-top:4px"></label><label style="width:130px;font-size:13px;color:#94a3b8">🏁 Fin<input id="evHe" type="time" style="width:100%;margin-top:4px"></label></div>
   <label style="font-size:12px;color:#94a3b8">📍 Lieu (vérifier ou corriger l'adresse)
   <div style="display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap">
-    <input id="evL" placeholder="Ex. Grand-Place, 7500 Tournai" style="flex:1;min-width:220px">
+    <div style="flex:1;min-width:220px;position:relative"><input id="evL" oninput="suggestAddr()" placeholder="Tape le début d'une adresse (ex. Grand Place Tournai)..." style="width:100%"><div id="addrSug" style="display:none;position:absolute;left:0;right:0;top:100%;z-index:30;background:#181b22;border:1px solid #38bdf8;border-radius:8px;max-height:190px;overflow-y:auto;box-shadow:0 10px 25px rgba(0,0,0,0.6)"></div></div>
     <button type="button" class="muted" title="Afficher la carte libre OpenStreetMap directement ici" onclick="showEmbeddedMap('osm')">🗺️ Carte OSM</button>
     <button type="button" class="primary" title="Afficher la carte Google Maps directement ici" onclick="showEmbeddedMap('gmaps')">📍 Carte Google</button>
   </div>
@@ -102,6 +102,33 @@ body.light dialog .card,body.light dialog details{background:#f8fafc!important;c
 <script>
 let IS_NEW_EV=false;
 function normTxt(s){return (s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim()}
+let ADDR_T=null;
+function suggestAddr(){
+  clearTimeout(ADDR_T);
+  const box=document.getElementById("addrSug"),q=document.getElementById("evL").value.trim();
+  if(q.length<4){box.style.display="none";return}
+  ADDR_T=setTimeout(async()=>{
+    try{
+      const r=await(await fetch("https://openstreetmap.org"+encodeURIComponent(q))).json();
+      if(!r||!r.length){box.style.display="none";return}
+      box.innerHTML=r.map(x=>{
+        const a=x.address||{},road=[a.house_number,a.road||a.pedestrian||a.amenity||a.building].filter(Boolean).join(" "),city=[a.postcode,a.city||a.town||a.village||a.municipality].filter(Boolean).join(" ");
+        const clean=[road,city].filter(Boolean).join(", ")||x.display_name;
+        const esc=clean.replace(/"/g,"&quot;");
+        return `<div style="padding:8px 10px;cursor:pointer;border-bottom:1px solid #262b36;font-size:13px" onmouseover="this.style.background='#252a36'" onmouseout="this.style.background='transparent'" onclick="pickAddr('${esc}',${x.lat},${x.lon})">📍 <b>${clean}</b><br><span style="font-size:11px;color:#94a3b8">${x.display_name.slice(0,75)}</span></div>`;
+      }).join("");
+      box.style.display="block";
+    }catch(e){}
+  },350);
+}
+function pickAddr(addr,lat,lon){
+  document.getElementById("evL").value=addr;
+  document.getElementById("addrSug").style.display="none";
+  const wrap=document.getElementById("mapWrap"),fr=document.getElementById("mapFrame"),st=document.getElementById("mapStatus"),d=0.005;
+  wrap.style.display="block";
+  st.textContent="✅ Adresse validée : "+addr;
+  fr.src=`https://openstreetmap.org{lon-d},${lat-d},${lon+d},${lat+d}&layer=mapnik&marker=${lat},${lon}`;
+}
 async function showEmbeddedMap(srv){
   const raw=document.getElementById("evL").value.trim()||"Tournai, Belgique";
   const wrap=document.getElementById("mapWrap"),fr=document.getElementById("mapFrame"),st=document.getElementById("mapStatus");
@@ -138,7 +165,7 @@ async function openNewEv(){
   const sel=document.getElementById("evCalSel");sel.style.display="inline-block";sel.innerHTML="<option value='primary'>Agenda principal</option>";
   document.getElementById("evDelBtn").style.display="none";
   document.getElementById("evT").value="";document.getElementById("evD").value=TODAY;document.getElementById("evH").value="";document.getElementById("evHe").value="";document.getElementById("evL").value="";document.getElementById("evDesc").value="";document.getElementById("evSt").textContent="";document.getElementById("evDupWarn").style.display="none";
-  document.getElementById("mapWrap").style.display="none";document.getElementById("evdlg").showModal();autoGrow(document.getElementById("evDesc"));
+  document.getElementById("mapWrap").style.display="none";document.getElementById("addrSug").style.display="none";document.getElementById("evdlg").showModal();autoGrow(document.getElementById("evDesc"));
   const cals=await(await fetch("/api/calendars-writable")).json();
   if(cals.length)sel.innerHTML=cals.map(c=>`<option value="${c.id}">${c.name}</option>`).join("");
 }
@@ -147,7 +174,7 @@ function openEv(i){
   document.getElementById("evCalSel").style.display="none";document.getElementById("evDelBtn").style.display="inline-block";document.getElementById("evDupWarn").style.display="none";
   document.getElementById("evCal").textContent="✏️ "+CUR_EV.cal;
   document.getElementById("evT").value=CUR_EV.title||"";document.getElementById("evD").value=(CUR_EV.sort||"").slice(0,10);const pts=(CUR_EV.time||"").split(" – ");document.getElementById("evH").value=CUR_EV.time==="Journée"?"":(pts[0]||"");document.getElementById("evHe").value=pts[1]||"";if(pts[0]&&!pts[1])autoEnd();document.getElementById("evL").value=CUR_EV.loc||"";document.getElementById("evDesc").value=CUR_EV.desc||"";document.getElementById("evSt").textContent="";
-  document.getElementById("mapWrap").style.display="none";document.getElementById("evdlg").showModal();autoGrow(document.getElementById("evDesc"));
+  document.getElementById("mapWrap").style.display="none";document.getElementById("addrSug").style.display="none";document.getElementById("evdlg").showModal();autoGrow(document.getElementById("evDesc"));
 }
 async function saveEv(action){
   const st=document.getElementById("evSt");st.textContent="⏳ Enregistrement...";
