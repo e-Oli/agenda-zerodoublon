@@ -198,7 +198,7 @@ def google_auth():
         from google_auth_oauthlib.flow import InstalledAppFlow
         cf, tf = os.path.join(CONF, "credentials.json"), os.path.join(CONF, "token.json")
         if not os.path.exists(cf): return jsonify({"ok": False, "err": "credentials.json manquant"})
-        flow = InstalledAppFlow.from_client_secrets_file(cf, ["https://https://googleapis.com/auth/calendar"])
+        flow = InstalledAppFlow.from_client_secrets_file(cf, ["https://www.googleapis.com/auth/calendar"])
         msg = "<html><body style=font-family:sans-serif;text-align:center;padding:60px;background:#12141a;color:#34d399><h2>✅ Connexion Google réussie !</h2><p style=color:#94a3b8>Fermeture automatique...</p><script>setTimeout(()=>window.close(),1000)</script></body></html>"
         creds = flow.run_local_server(port=0, success_message=msg)
         open(tf, "w").write(creds.to_json())
@@ -216,7 +216,7 @@ def google_clean():
         from googleapiclient.discovery import build
         tf = os.path.join(CONF, "token.json")
         if not os.path.exists(tf): return jsonify({"ok": False, "err": "Non connecté"})
-        creds = Credentials.from_authorized_user_file(tf, ["https://https://googleapis.com/auth/calendar"])
+        creds = Credentials.from_authorized_user_file(tf, ["https://www.googleapis.com/auth/calendar"])
         if creds.expired and creds.refresh_token:
             creds.refresh(Request()); open(tf, "w").write(creds.to_json())
         svc = build("calendar", "v3", credentials=creds)
@@ -265,7 +265,7 @@ def api_cals_writable():
         from google.oauth2.credentials import Credentials
         from google.auth.transport.requests import Request
         from googleapiclient.discovery import build
-        creds = Credentials.from_authorized_user_file(tf, ["https://https://googleapis.com/auth/calendar"])
+        creds = Credentials.from_authorized_user_file(tf, ["https://www.googleapis.com/auth/calendar"])
         if creds.expired and creds.refresh_token:
             creds.refresh(Request()); open(tf, "w").write(creds.to_json())
         svc = build("calendar", "v3", credentials=creds)
@@ -285,7 +285,7 @@ def api_event_create():
         from google.oauth2.credentials import Credentials
         from google.auth.transport.requests import Request
         from googleapiclient.discovery import build
-        creds = Credentials.from_authorized_user_file(tf, ["https://https://googleapis.com/auth/calendar"])
+        creds = Credentials.from_authorized_user_file(tf, ["https://www.googleapis.com/auth/calendar"])
         if creds.expired and creds.refresh_token:
             creds.refresh(Request()); open(tf, "w").write(creds.to_json())
         svc = build("calendar", "v3", credentials=creds)
@@ -314,7 +314,7 @@ def api_event_update():
         from google.oauth2.credentials import Credentials
         from google.auth.transport.requests import Request
         from googleapiclient.discovery import build
-        creds = Credentials.from_authorized_user_file(tf, ["https://https://googleapis.com/auth/calendar"])
+        creds = Credentials.from_authorized_user_file(tf, ["https://www.googleapis.com/auth/calendar"])
         if creds.expired and creds.refresh_token:
             creds.refresh(Request()); open(tf, "w").write(creds.to_json())
         svc = build("calendar", "v3", credentials=creds)
