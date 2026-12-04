@@ -82,10 +82,11 @@ body.light dialog .card,body.light dialog details{background:#f8fafc!important;c
 </div>
   <div class="card" style="flex-direction:column;align-items:flex-start"><b style="color:#38bdf8">5️⃣ Créer, éditer &amp; corriger un rendez-vous (+ Nouveau / Clic sur une ligne)</b><span>Modifiez ou créez un rendez-vous dans n'importe lequel de vos agendas avec <b>alerte anti-doublon en direct</b>, heures <b>Début / Fin</b> (+1h auto), <b>🌍 Google Maps</b> (copie le lieu dans le presse-papiers et ouvre Google Maps), <b>📋 Coller</b> (mise en forme automatique d'adresse) et <b>✍️ Corriger</b> (correcteur orthographique et grammatical français 100 % hors ligne).</span></div>
 <div style="text-align:center;margin-top:14px"><button class="primary" onclick="document.getElementById('helpdlg').close()">J'ai compris</button></div></dialog>
-<dialog id="evdlg" style="width:580px;max-width:92vw;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,0.75)"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h3 id="evCal" style="margin:0;color:#38bdf8">📂 Détails du rendez-vous</h3><select id="evCalSel" style="display:none;background:#12141a;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:6px 10px"></select></div><button style="padding:4px 10px;background:transparent;font-size:18px" title="Fermer" onclick="document.getElementById('evdlg').close()">✕</button></div>
+<dialog id="evdlg" style="width:580px;max-width:92vw;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,0.75)"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h3 id="evCal" style="margin:0;color:#38bdf8">📂 Détails du rendez-vous</h3></div><button style="padding:4px 10px;background:transparent;font-size:18px" title="Fermer" onclick="document.getElementById('evdlg').close()">✕</button></div>
 <div style="display:flex;flex-direction:column;gap:10px">
-  <label style="font-size:12px;color:#94a3b8">Titre de l'activité<input id="evT" lang="fr" spellcheck="true" lang="fr" spellcheck="true" oninput="checkDupLive()" style="width:100%;margin-top:4px"></label>
+  <label style="font-size:12px;color:#94a3b8">Titre de l'activité<input id="evT" lang="fr" spellcheck="true" lang="fr" spellcheck="true" oninput="autoSelectCal();checkDupLive()" style="width:100%;margin-top:4px"></label>
   <div style="display:flex;gap:12px;flex-wrap:wrap"><label style="width:170px;font-size:13px;color:#94a3b8">📅 Date<input id="evD" type="date" onchange="checkDupLive()" style="width:100%;margin-top:4px"></label><label style="width:130px;font-size:13px;color:#94a3b8">🕒 Début<input id="evH" type="time" onchange="autoEnd();checkDupLive()" style="width:100%;margin-top:4px"></label><label style="width:130px;font-size:13px;color:#94a3b8">🏁 Fin<input id="evHe" type="time" style="width:100%;margin-top:4px"></label></div>
+  <label id="evCalRow" style="display:none;font-size:13px;font-weight:600;color:#cbd5e1">📂 Choisir l'agenda<select id="evCalSel" style="width:100%;margin-top:4px;padding:9px 12px;font-size:16px;background:#1c2029;color:#f8fafc;border:1px solid #334155;border-radius:8px"></select></label>
   <label style="font-size:12px;color:#94a3b8">📍 Lieu (vérifier ou corriger l'adresse)
   <div style="display:flex;gap:6px;align-items:center;margin-top:4px;flex-wrap:wrap">
     <input id="evL" lang="fr" spellcheck="true" placeholder="Ex. Rue de l'Hôtellerie 1, 7860 Lessines" style="flex:1;min-width:200px">
@@ -178,6 +179,15 @@ function openGoogleMaps(){
 }
 function autoGrow(el){el.style.height="auto";el.style.height=Math.min(el.scrollHeight+4,window.innerHeight*0.52)+"px"}
 function autoEnd(){const h=document.getElementById("evH").value,he=document.getElementById("evHe");if(h&&!he.value){const [hh,mm]=h.split(":").map(Number);he.value=String((hh+1)%24).padStart(2,"0")+":"+String(mm).padStart(2,"0")}}
+function autoSelectCal(){
+  if(!IS_NEW_EV)return;
+  const t=normTxt(document.getElementById("evT").value),sel=document.getElementById("evCalSel");
+  if(!t||sel.options.length<2)return;
+  for(const opt of sel.options){
+    const cn=normTxt(opt.textContent);
+    if(cn.length>=4&&(t.includes(cn)||cn.includes(t.split(" ")[0]))){sel.value=opt.value;break}
+  }
+}
 function checkDupLive(){
   const t=normTxt(document.getElementById("evT").value),d=document.getElementById("evD").value,h=document.getElementById("evH").value.trim(),w=document.getElementById("evDupWarn");
   if(!t||t.length<3||!d){w.style.display="none";return}
@@ -187,7 +197,7 @@ function checkDupLive(){
 async function openNewEv(){
   IS_NEW_EV=true;CUR_EV=null;
   document.getElementById("evCal").textContent="+ Nouveau rendez-vous";
-  const sel=document.getElementById("evCalSel");sel.style.display="inline-block";sel.innerHTML="<option value='primary'>Agenda principal</option>";
+  document.getElementById("evCalRow").style.display="block";const sel=document.getElementById("evCalSel");sel.innerHTML="<option value='primary'>Agenda principal</option>";
   document.getElementById("evDelBtn").style.display="none";
   document.getElementById("evT").value="";document.getElementById("evD").value=TODAY;document.getElementById("evH").value="";document.getElementById("evHe").value="";document.getElementById("evL").value="";document.getElementById("evDesc").value="";document.getElementById("evSt").textContent="";document.getElementById("evSpellBox").style.display="none";document.getElementById("evDupWarn").style.display="none";
   document.getElementById("evdlg").showModal();autoGrow(document.getElementById("evDesc"));
@@ -196,7 +206,7 @@ async function openNewEv(){
 }
 function openEv(i){
   CUR_EV=CUR_LIST[i];if(!CUR_EV)return;IS_NEW_EV=false;
-  document.getElementById("evCalSel").style.display="none";document.getElementById("evDelBtn").style.display="inline-block";document.getElementById("evDupWarn").style.display="none";
+  document.getElementById("evCalRow").style.display="none";document.getElementById("evDelBtn").style.display="inline-block";document.getElementById("evDupWarn").style.display="none";
   document.getElementById("evCal").textContent="📂 "+CUR_EV.cal;
   document.getElementById("evT").value=CUR_EV.title||"";document.getElementById("evD").value=(CUR_EV.sort||"").slice(0,10);const pts=(CUR_EV.time||"").split(" – ");document.getElementById("evH").value=CUR_EV.time==="Journée"?"":(pts[0]||"");document.getElementById("evHe").value=pts[1]||"";if(pts[0]&&!pts[1])autoEnd();document.getElementById("evL").value=formatAddr(CUR_EV.loc||"");document.getElementById("evDesc").value=CUR_EV.desc||"";document.getElementById("evSt").textContent="";document.getElementById("evSpellBox").style.display="none";
   document.getElementById("evdlg").showModal();autoGrow(document.getElementById("evDesc"));
