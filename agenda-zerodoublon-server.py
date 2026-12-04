@@ -366,10 +366,17 @@ def api_spellcheck():
     for fname, flabel in (("title", "Titre"), ("loc", "Lieu"), ("desc", "Description")):
         txt = (fields.get(fname) or "").strip()
         if not txt: continue
+        import re as _re
+        for m in _re.finditer(r"(je|me|te|se|le|la|de|ne|que)\s+([aeiouhâàäéèêëîïôöùûüœæ]\w*)", txt, flags=_re.I):
+            bad = m.group(0)
+            p1 = m.group(1)
+            rep = ("qu'" if p1.lower() == "que" else p1[:-1] + "'") + m.group(2)
+            if p1[0].isupper(): rep = rep[0].upper() + rep[1:]
+            issues.append({"field": fname, "label": flabel, "bad": bad, "msg": "Élision obligatoire devant une voyelle", "reps": [rep]})
         try:
             data = urllib.parse.urlencode({"text": txt, "language": "fr"}).encode("utf-8")
             req = urllib.request.Request("http://127.0.0", data=data)
-            res = json.loads(urllib.request.urlopen(req, timeout=3).read().decode("utf-8"))
+            res = json.loads(urllib.request.urlopen(req, timeout=12).read().decode("utf-8"))
             for m in res.get("matches", []):
                 off, ln = m.get("offset", 0), m.get("length", 0)
                 bad = txt[off:off+ln]
