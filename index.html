@@ -24,7 +24,7 @@ body.light td{border-bottom:1px solid #e2e8f0;color:#1e293b}body.light dialog{ba
   <button id="bfut" class="primary" title="Basculer entre Dès aujourd'hui et Tout l'historique" onclick="toggleFut()">📅 Dès aujourd'hui</button>
   <button id="bzd" class="muted" title="Cliquer pour changer de vue : Doublons masqués → Doublons seuls → Tout afficher" onclick="cycleDupMode()">✨ Doublons masqués</button>
   <button id="balarm" class="muted" title="Couper ou réactiver toutes les sonneries/rappels" onclick="toggleAlarms()">🔕 Sans alarmes</button>
-  <button class="primary" title="Re-télécharger et synchroniser les agendas" onclick="syncNow(true)">🔄 Actualiser</button>
+  <button class="primary" title="Re-télécharger et synchroniser les agendas" onclick="syncAndClean()">🔄 Actualiser</button>
   
   <button title="Gérer les sous-agendas (.ics), l'export unifié, l'historique et le thème" onclick="openCfg()">⚙️ Options</button>
 </div>
@@ -43,7 +43,7 @@ body.light td{border-bottom:1px solid #e2e8f0;color:#1e293b}body.light dialog{ba
 <button onclick="toggleAllUrls(false)" style="background:#7f1d1d">⏸️ Tout désactiver</button>
 <button onclick="toggleAllUrls(true)" class="muted">▶️ Tout activer</button></div>
 <div id="ul" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(390px,1fr));gap:10px;max-height:46vh;overflow-y:auto"></div>
-<div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><div><button id="bgoog" class="primary" onclick="runGoogle()">☁️ Nettoyer Google</button> <button onclick="openHist()">📜 Historique</button> <button id="btheme" onclick="toggleTheme()">☀️ Thème clair</button></div><button class="primary" onclick="openCfg()">Fermer</button></div></dialog>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><div> <button onclick="openHist()">📜 Historique</button> <button id="btheme" onclick="toggleTheme()">☀️ Thème clair</button></div><button class="primary" onclick="openCfg()">Fermer</button></div></dialog>
 <dialog id="hdlg"><h3 style="margin-top:0;color:#38bdf8">📜 Historique des nettoyages effectués</h3><div id="hlist" style="max-height:55vh;overflow-y:auto;display:flex;flex-direction:column;gap:10px"></div><div style="text-align:right;margin-top:12px"><button onclick="document.getElementById('hdlg').close()">Fermer</button></div></dialog>
 <script>
 let DATA=[],MAX_ROWS=300,HIDE_DUP=true,ONLY_DUP=false,ONLY_FUT=true,DISABLE_ALARMS=true,TOTAL_ALARMS=0,SORT_COL="sort",SORT_ASC=true,CAL_MAP={};
@@ -53,6 +53,7 @@ function updateBtns(){const ba=document.getElementById("balarm");ba.classList.to
 async function toggleAlarms(){DISABLE_ALARMS=!DISABLE_ALARMS;await fetch("/api/settings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({disable_alarms:DISABLE_ALARMS})});syncNow(false)}
 let DUP_MODE=0;function cycleDupMode(){DUP_MODE=(DUP_MODE+1)%3;HIDE_DUP=(DUP_MODE===0);ONLY_DUP=(DUP_MODE===1);updateBtns();render()}
 function toggleFut(){ONLY_FUT=!ONLY_FUT;updateBtns();render()}
+async function syncAndClean(){try{const s=await(await fetch("/api/google-status")).json();if(s.connected){document.getElementById("al").textContent="⏳ Synchronisation + nettoyage Google...";await fetch("/api/google-clean",{method:"POST"})}}catch(e){}await syncNow(true)}
 async function syncNow(f=false){document.getElementById("stats").textContent=f?"⏳ Synchronisation...":"⚡ Chargement...";const j=await(await fetch(f?"/api/events?force=1":"/api/events")).json();DATA=j.events||[];DISABLE_ALARMS=j.disable_alarms!==false;TOTAL_ALARMS=j.total_alarms||0;updateBtns();render()}
 function sortBy(col){if(SORT_COL===col)SORT_ASC=!SORT_ASC;else{SORT_COL=col;SORT_ASC=true}DATA.sort((a,b)=>(a[col]||"").localeCompare(b[col]||"")*(SORT_ASC?1:-1));render()}
 function render(){const q=document.getElementById("q").value.trim().toLowerCase().split(/\s+/).filter(Boolean);let h="",n=0,sup=0,dup=0;for(const e of DATA){if(ONLY_FUT&&(e.sort||"").slice(0,10)<TODAY)continue;if(e.is_extra_dup)sup++;if(HIDE_DUP&&e.is_extra_dup)continue;if(ONLY_DUP&&!e.dup)continue;if(q.length&&!q.every(w=>(e.date+" "+e.time+" "+e.cal+" "+e.title+" "+e.details+" "+e.diag).toLowerCase().includes(w)))continue;n++;if(e.dup)dup++;if(n<=MAX_ROWS)h+=`<tr onclick="navigator.clipboard.writeText(this.innerText)" class="${e.is_extra_dup?"dup":(e.rep?"rep":"")}"><td><b>${e.date}</b></td><td>${e.time}</td><td><span class="badge" style="background:${getCol(e.cal)};color:#0f172a">${e.cal}</span></td><td><b>${e.title}</b></td><td>${e.details}</td><td>${e.diag}</td></tr>`}document.getElementById("tb").innerHTML=h;document.getElementById("stats").innerHTML=`📊 ${Math.min(n,MAX_ROWS)} / ${n} événement(s) ${n>MAX_ROWS?`<button style="padding:3px 8px;font-size:12px;margin-left:6px" onclick="MAX_ROWS=99999;render()">Tout afficher (${n})</button>`:""}`;document.getElementById("al").textContent=HIDE_DUP?`✨ ${sup} doublon(s) masqué(s) • Tout est propre`:`🔍 ${dup} doublon(s) affiché(s) pour vérification`}
