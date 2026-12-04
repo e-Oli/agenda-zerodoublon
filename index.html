@@ -14,7 +14,7 @@ th{background:#20242e;color:#38bdf8;text-align:left;padding:12px;position:sticky
 td{padding:10px 12px;border-bottom:1px solid #262b36;font-size:14px}
 tr{cursor:pointer}tr:hover{background:#232834}
 tr.dup{background:#4c1d1d !important}tr.rep{background:#3b2c14}
-.badge{background:#0369a1;padding:3px 8px;border-radius:6px;font-size:12px}
+.badge{padding:4px 10px;border-radius:6px;font-size:12px;font-weight:bold;white-space:nowrap;display:inline-block}
 dialog{position:fixed;top:82px;left:50%;transform:translateX(-50%);margin:0;z-index:50;box-shadow:0 24px 60px rgba(0,0,0,0.85);background:#181b22;color:#fff;border:1px solid #38bdf8;border-radius:14px;width:740px;max-width:92vw;padding:22px}
 dialog::backdrop{background:rgba(0,0,0,0.7)}
 .card{background:#252a36;padding:12px 14px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
@@ -39,7 +39,7 @@ dialog::backdrop{background:rgba(0,0,0,0.7)}
 </dialog>
 <script>
 let DATA=[], ONLY_DUP=false, ONLY_FUT=true, SORT_COL="sort", SORT_ASC=true;
-const TODAY=new Date().toISOString().slice(0,10);
+const TODAY=new Date().toISOString().slice(0,10); const PAL=["#0284c7","#059669","#d97706","#7c3aed","#db2777","#0891b2","#ea580c","#4f46e5"]; let CAL_MAP={}; function getCol(c){ if(!(c in CAL_MAP)) CAL_MAP[c]=PAL[Object.keys(CAL_MAP).length%PAL.length]; return CAL_MAP[c]; }
 async function syncNow(force=false){
   document.getElementById("stats").textContent=force?"⏳ Synchronisation Google en cours...":"⚡ Chargement instantané...";
   const r=await fetch(force?"/api/events?force=1":"/api/events");
@@ -60,13 +60,13 @@ function render(){
     const hay=(e.date+" "+e.time+" "+e.cal+" "+e.title+" "+e.details+" "+e.diag).toLowerCase();
     if(q.length && !q.every(w=>hay.includes(w))) continue;
     n++; if(e.dup) dupShown++;
-    html+=`<tr onclick="navigator.clipboard.writeText(this.innerText)" title="Cliquer pour copier la ligne" class="${e.dup?"dup":(e.rep?"rep":"")}"><td><b>${e.date}</span></td><td>${e.time}</td><td><span class="badge">${e.cal}</span></td><td><b>${e.title}</span></td><td>${e.details}</td><td>${e.diag}</td></tr>`;
+    html+=`<tr onclick="navigator.clipboard.writeText(this.innerText)" title="Cliquer pour copier la ligne" class="${e.dup?"dup":(e.rep?"rep":"")}"><td><b>${e.date}</span></td><td>${e.time}</td><td><span class="badge" style="background:${getCol(e.cal)}">${e.cal}</span></td><td><b>${e.title}</span></td><td>${e.details}</td><td>${e.diag}</td></tr>`;
   }
   tb.innerHTML=html;
   document.getElementById("stats").textContent=`📊 ${n} événement(s) affiché(s) sur ${DATA.length} au total`;
   document.getElementById("al").textContent=dupShown?`🚨 ${dupShown} doublon(s) exact(s) dans cette vue !`:"✅ Aucun doublon exact dans cette vue";
 }
-async function openCfg(){const d=document.getElementById("dlg");if(d.open){d.close();return;}const r=await fetch("/api/urls");const items=await r.json();const box=document.getElementById("ul");box.innerHTML="";items.forEach((it,i)=>{const row=document.createElement("div");row.className="card";const sp=document.createElement("span");sp.style.cssText="font-family:Noto Sans,sans-serif;color:#94a3b8;word-break:break-all;font-size:14px;font-style:normal";sp.innerHTML="<span style=color:#38bdf8;font-weight:bold;font-style:normal>📅 "+it.name+" ("+it.count+" év.)</span><br>🔒 ••••••••••••••••••••••••••••••••";const btns=document.createElement("div");btns.style.cssText="display:flex;gap:6px;flex-shrink:0";const b1=document.createElement("button");b1.textContent="👁️";b1.onclick=()=>{sp.innerHTML=sp.innerHTML.includes("••")?("<span style=color:#38bdf8;font-weight:bold;font-style:normal>📅 "+it.name+"</span><br>"+it.url):("<span style=color:#38bdf8;font-weight:bold;font-style:normal>📅 "+it.name+" ("+it.count+" év.)</span><br>🔒 ••••••••••••••••••••••••••••••••");};const b2=document.createElement("button");b2.textContent="🗑️";b2.style.background="#7f1d1d";b2.onclick=()=>delU(i);btns.append(b1,b2);row.append(sp,btns);box.append(row);});d.show();}
+async function openCfg(){const d=document.getElementById("dlg");if(d.open){d.close();return;}const r=await fetch("/api/urls");const items=await r.json();const box=document.getElementById("ul");box.innerHTML="";items.forEach((it,i)=>{const row=document.createElement("div");row.className="card";const sp=document.createElement("span");sp.style.cssText="font-family:Noto Sans,sans-serif;color:#94a3b8;word-break:break-all;font-size:14px;font-style:normal";sp.innerHTML="<span style="color:${getCol(it.name)};font-weight:bold;font-style:normal">📅 "+it.name+" ("+it.count+" év.)</span><br>🔒 ••••••••••••••••••••••••••••••••";const btns=document.createElement("div");btns.style.cssText="display:flex;gap:6px;flex-shrink:0";const b1=document.createElement("button");b1.textContent="👁️";b1.onclick=()=>{sp.innerHTML=sp.innerHTML.includes("••")?("<span style="color:${getCol(it.name)};font-weight:bold;font-style:normal">📅 "+it.name+"</span><br>"+it.url):("<span style="color:${getCol(it.name)};font-weight:bold;font-style:normal">📅 "+it.name+" ("+it.count+" év.)</span><br>🔒 ••••••••••••••••••••••••••••••••");};const b2=document.createElement("button");b2.textContent="🗑️";b2.style.background="#7f1d1d";b2.onclick=()=>delU(i);btns.append(b1,b2);row.append(sp,btns);box.append(row);});d.show();}
 async function addU(){
   const u=document.getElementById("nu").value.trim(); if(!u) return;
   const r=await fetch("/api/urls"); const lines=(await r.text()).split("\n").filter(Boolean);
