@@ -154,4 +154,61 @@ def api_urls():
         res.append({"url": u, "name": name, "count": cnt, "enabled": u not in c["disabled_urls"]})
     return jsonify(res)
 
+
+@app.route("/api/google-status")
+def google_status():
+    conf = os.path.expanduser("~/.config/agenda-zerodoublon")
+    return jsonify({"has_creds": os.path.exists(conf+"/credentials.json"), "connected": os.path.exists(conf+"/token.json")})
+
+@app.route("/api/google-auth", methods=["POST"])
+def google_auth():
+    from google_auth_oauthlib.flow import InstalledAppFlow
+    conf = os.path.expanduser("~/.config/agenda-zerodoublon")
+    creds_p, tok_p = conf+"/credentials.json", conf+"/token.json"
+    if not os.path.exists(creds_p): return jsonify({"ok": False, "err": "credentials.json manquant"}), 400
+    flow = InstalledAppFlow.from_client_secrets_file(creds_p, ["https://googleapis.com"])
+    creds = flow.run_local_server(port=0)
+    open(tok_p, "w").write(creds.to_json())
+    return jsonify({"ok": True})
+
+@app.route("/api/google-clean", methods=["POST"])
+def google_clean():
+    from google.oauth2.credentials import Credentials
+    from google.auth.transport.requests import Request
+    from googleapiclient.discovery import build
+    conf = os.path.expanduser("~/.config/agenda-zerodoublon")
+    tok_p = conf+"/token.json"
+    if not os.path.exists(tok_p): return jsonify({"ok": False, "err": "Non connecté à Google"}), 400
+    creds = Credentials.from_authorized_user_file(tok_p, ["https://googleapis.com"])
+    if creds.expired and creds.refresh_token:
+        creds.refresh(Request()); open(tok_p, "w").write(creds.to_json())
+    svc = build("calendar", "v3", credentials=creds)
+    cals = svc.calendarList().list().execute().get("items", [])
+    seen, del_dup, del_al = set(), 0, 0
+    for cal in cals:
+        if cal.get("accessRole") not in ("owner", "writer"): continue
+        cid = cal["id"]
+        if cal.get("defaultReminders"):
+            svc.calendarList().patch(calendarId=cid, body={"defaultReminders": []}).execute()
+        pt = None
+        while True:
+            res = svc.events().list(calendarId=cid, singleEvents=False, maxResults=250, pageToken=pt).execute()
+            for ev in res.get("items", []):
+                if ev.get("status") == "cancelled": continue
+                st = ev.get("start", {}).get("dateTime") or ev.get("start", {}).get("date") or ""
+                k = (norm(ev.get("summary", "")), st[:16])
+                if k in seen:
+                    svc.events().delete(calendarId=cid, eventId=ev["id"]).execute()
+                    del_dup += 1
+                    continue
+                seen.add(k)
+                rem = ev.get("reminders", {})
+                if rem.get("useDefault") or rem.get("overrides"):
+                    svc.events().patch(calendarId=cid, eventId=ev["id"], body={"reminders": {"useDefault": False, "overrides": []}}).execute()
+                    del_al += 1
+            pt = res.get("nextPageToken")
+            if not pt: break
+    for f in os.listdir(CACHE): os.remove(os.path.join(CACHE, f))
+    return jsonify({"ok": True, "deleted_dups": del_dup, "cleared_alarms": del_al})
+
 if __name__ == "__main__": app.run(host="127.0.0.1", port=8765)

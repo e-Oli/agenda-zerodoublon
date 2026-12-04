@@ -26,7 +26,7 @@ body.light td{border-bottom:1px solid #e2e8f0;color:#1e293b}body.light dialog{ba
   <button id="bdup" onclick="toggleDup()">🚨 Doublons seuls</button>
   <button id="balarm" class="muted" onclick="toggleAlarms()">🔕 Alarmes désactivées</button>
   <button class="primary" onclick="syncNow(true)">🔄 Actualiser</button>
-  <button onclick="openCfg()">⚙️ Agendas (.ics)</button><button id="btheme" onclick="toggleTheme()">☀️</button>
+  <button id="bgoog" class="primary" onclick="runGoogle()">☁️ Nettoyer sur Google</button><button onclick="openCfg()">⚙️ Agendas (.ics)</button><button id="btheme" onclick="toggleTheme()">☀️</button>
 </div>
 <div class="bar"><span id="stats">Chargement...</span><span id="al" class="alert"></span></div>
 <table><thead><tr><th onclick="sortBy('sort')">Date ↕</th><th onclick="sortBy('time')">Heure ↕</th><th onclick="sortBy('cal')">Agenda ↕</th><th onclick="sortBy('title')">Activité ↕</th><th>Lieu / Détails</th><th onclick="sortBy('diag')">Diagnostic ↕</th></tr></thead><tbody id="tb"></tbody></table>
@@ -43,7 +43,7 @@ body.light td{border-bottom:1px solid #e2e8f0;color:#1e293b}body.light dialog{ba
 <button onclick="toggleAllUrls(false)" style="background:#7f1d1d">⏸️ Tout désactiver</button>
 <button onclick="toggleAllUrls(true)" class="muted">▶️ Tout activer</button></div>
 <div id="ul" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(390px,1fr));gap:10px;max-height:46vh;overflow-y:auto"></div>
-<div style="text-align:right;margin-top:14px"><button onclick="openCfg()">Fermer</button></div></dialog>
+<div style="text-align:right;margin-top:14px"><button id="bgoog" class="primary" onclick="runGoogle()">☁️ Nettoyer sur Google</button><button onclick="openCfg()">Fermer</button></div></dialog>
 <script>
 let DATA=[],HIDE_DUP=true,ONLY_DUP=false,ONLY_FUT=true,DISABLE_ALARMS=true,TOTAL_ALARMS=0,SORT_COL="sort",SORT_ASC=true,CAL_MAP={};
 const TODAY=new Date().toISOString().slice(0,10),PAL=["#38bdf8","#fbbf24","#34d399","#f472b6","#a78bfa","#fb923c","#2dd4bf","#fde047"];
@@ -64,5 +64,11 @@ async function addU(){const u=document.getElementById("nu").value.trim();if(!u)r
 async function delU(i){const l=(await(await fetch("/api/urls")).json()).map(x=>x.url);l.splice(i,1);await fetch("/api/urls",{method:"POST",body:l.join(String.fromCharCode(10))});await drawUrls();syncNow(true)}
 function toggleTheme(){const l=document.body.classList.toggle("light");localStorage.setItem("theme",l?"light":"dark");document.getElementById("btheme").textContent=l?"🌙":"☀️"}
 if(localStorage.getItem("theme")==="light"){document.body.classList.add("light");document.getElementById("btheme").textContent="🌙"}
+
+async function checkGoogle(){const s=await(await fetch("/api/google-status")).json();const b=document.getElementById("bgoog");if(!s.has_creds){b.style.display="none";return}b.textContent=s.connected?"☁️ Nettoyer sur Google":"🔑 Connecter Google"}
+async function runGoogle(){const s=await(await fetch("/api/google-status")).json();const b=document.getElementById("bgoog");if(!s.connected){b.textContent="⏳ Autorisation navigateur...";const r=await(await fetch("/api/google-auth",{method:"POST"})).json();if(r.ok)checkGoogle();return}if(!confirm("Supprimer définitivement les doublons exacts et retirer toutes les alarmes directement sur ton compte Google Agenda ?"))return;b.textContent="⏳ Nettoyage Google en cours...";const r=await(await fetch("/api/google-clean",{method:"POST"})).json();b.textContent="☁️ Nettoyer sur Google";if(r.ok){alert(`✅ Nettoyage Google terminé !
+• ${r.deleted_dups} doublon(s) supprimé(s) sur Google
+• ${r.cleared_alarms} événement(s) sans alarme`);syncNow(true)}}
+checkGoogle();
 syncNow(false);
 </script></body></html>
