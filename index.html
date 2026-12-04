@@ -88,8 +88,7 @@ body.light dialog .card,body.light dialog details{background:#f8fafc!important;c
   <label style="font-size:12px;color:#94a3b8">📍 Lieu (vérifier ou corriger l'adresse)
   <div style="display:flex;gap:6px;align-items:center;margin-top:4px;flex-wrap:wrap">
     <input id="evL" lang="fr" spellcheck="true" placeholder="Ex. Rue de l'Hôtellerie 1, 7860 Lessines" style="flex:1;min-width:200px">
-    <button type="button" class="muted" title="Voir l'adresse sur ta carte préférée" onclick="showEmbeddedMap('map')">🌍 Carte</button>
-    <button type="button" class="primary" title="Calculer l'itinéraire" onclick="showEmbeddedMap('route')">🧭 Itinéraire</button>
+    <button type="button" class="primary" title="Copier l'adresse propre et ouvrir Google Maps" onclick="openGoogleMaps()">🌍 Google Maps</button>
     <button type="button" title="Coller et formater l'adresse copiée" onclick="pasteAddr()">📋 Coller</button>
   </div>
 </label>
@@ -146,28 +145,12 @@ async function pasteAddr(){
     document.getElementById("evSt").textContent="✅ Adresse collée et mise en forme : "+formatAddr(txt);
   }catch(e){document.getElementById("evSt").textContent="⚠️ Utilise Ctrl+V dans la case Lieu"}
 }
-let MAP_PROV="gmaps";
-async function setMapProv(v){MAP_PROV=v;await fetch("/api/settings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({map_provider:v})})}
-function showEmbeddedMap(mode){
+function openGoogleMaps(){
   const raw=extractStreetAddr(document.getElementById("evL").value.trim()||"Tournai, Belgique");
-  const pop="popup=yes,width=1180,height=780,left=140,top=90,resizable=yes,scrollbars=yes";
-  let url="";
-  if(MAP_PROV==="osm"){
-    if(mode==="route"){
-      const rQ=new URLSearchParams({to:raw}).toString();
-      url=["https:","","www.openstreetmap.org","directions?"+rQ].join(String.fromCharCode(47));
-    }else{
-      const osmQ=new URLSearchParams({query:raw,zoom:"18"}).toString();
-      url=["https:","","www.openstreetmap.org","search?"+osmQ].join(String.fromCharCode(47));
-    }
-  }else{
-    if(mode==="route"){
-      url=["https:","","https://google.com","maps","dir","?api=1&destination="+encodeURIComponent(raw)].join(String.fromCharCode(47));
-    }else{
-      url=["https:","","https://google.com","maps","search","?api=1&query="+encodeURIComponent(raw)].join(String.fromCharCode(47));
-    }
-  }
-  const sl=String.fromCharCode(47);window.open(sl+"api"+sl+"go?u="+encodeURIComponent(url),"agenda_map_popup",pop);
+  if(navigator.clipboard) navigator.clipboard.writeText(raw).catch(()=>{});
+  document.getElementById("evSt").textContent="🌍 Ouverture Google Maps (adresse copiée : "+raw+")";
+  const url=["https:","","https://google.com","maps","search","?api=1&query="+encodeURIComponent(raw)].join(String.fromCharCode(47));
+  window.open(url,"_blank","noopener,noreferrer");
 }
 function autoGrow(el){el.style.height="auto";el.style.height=Math.min(el.scrollHeight+4,window.innerHeight*0.52)+"px"}
 function autoEnd(){const h=document.getElementById("evH").value,he=document.getElementById("evHe");if(h&&!he.value){const [hh,mm]=h.split(":").map(Number);he.value=String((hh+1)%24).padStart(2,"0")+":"+String(mm).padStart(2,"0")}}

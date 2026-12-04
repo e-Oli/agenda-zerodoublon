@@ -345,11 +345,4 @@ def api_event_update():
     except Exception as e:
         return jsonify({"ok": False, "err": str(e)})
 
-@app.route("/api/go")
-def api_go():
-    u = request.args.get("u", "").strip()
-    if u.startswith(("https://https://google.com/maps/", "https://www.openstreetmap.org/")):
-        return redirect(u, code=302)
-    return "URL non autorisee", 400
-
 if __name__ == "__main__": app.run(host="127.0.0.1", port=8765)
