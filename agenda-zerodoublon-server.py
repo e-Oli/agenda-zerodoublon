@@ -345,4 +345,11 @@ def api_geocode():
         pass
     return jsonify([])
 
+@app.route("/api/go")
+def api_go():
+    u = request.args.get("u", "").strip()
+    if u.startswith(("https://https://google.com/maps/", "https://www.openstreetmap.org/")):
+        return redirect(u, code=302)
+    return "URL non autorisee", 400
+
 if __name__ == "__main__": app.run(host="127.0.0.1", port=8765)
