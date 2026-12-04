@@ -97,7 +97,7 @@ body.light dialog .card,body.light dialog details{background:#f8fafc!important;c
 <script>
 let IS_NEW_EV=false;
 function normTxt(s){return (s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim()}
-function openMap(srv){const q=encodeURIComponent(document.getElementById("evL").value.trim()||"Tournai");fetch(`/api/open-map?srv=${srv}&q=${q}`)}
+function openMap(srv){const q=encodeURIComponent(document.getElementById("evL").value.trim()||"Tournai");window.open(srv==="osm"?`https://openstreetmap.org{q}`:`https://google.com{q}`,"_blank","noopener")}
 function autoGrow(el){el.style.height="auto";el.style.height=Math.min(el.scrollHeight+4,window.innerHeight*0.52)+"px"}
 function autoEnd(){const h=document.getElementById("evH").value,he=document.getElementById("evHe");if(h&&!he.value){const [hh,mm]=h.split(":").map(Number);he.value=String((hh+1)%24).padStart(2,"0")+":"+String(mm).padStart(2,"0")}}
 function checkDupLive(){
