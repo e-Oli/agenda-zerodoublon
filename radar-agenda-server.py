@@ -78,7 +78,19 @@ def api_urls():
         open(URLS, "w", encoding="utf-8").write(request.get_data(as_text=True).strip() + "\n")
         for f in os.listdir(CACHE): os.remove(os.path.join(CACHE, f))
         return "OK"
-    return open(URLS, encoding="utf-8", errors="ignore").read() if os.path.exists(URLS) else ""
+    urls = [u.strip() for u in open(URLS, encoding="utf-8", errors="ignore") if u.strip().startswith("http")] if os.path.exists(URLS) else []
+    res = []
+    for i, u in enumerate(urls):
+        cf = os.path.join(CACHE, f"cal_{i}.ics")
+        name, cnt = f"Sous-agenda #{i+1}", 0
+        if os.path.exists(cf):
+            try:
+                cal = Calendar.from_ical(open(cf, "rb").read())
+                name = str(cal.get("X-WR-CALNAME", name)).strip()
+                cnt = sum(1 for _ in cal.walk("VEVENT"))
+            except Exception: pass
+        res.append({"url": u, "name": name, "count": cnt})
+    return jsonify(res)
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=8765)
