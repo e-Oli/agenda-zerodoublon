@@ -125,8 +125,7 @@ def clean_ics():
 @app.route("/api/urls", methods=["GET", "POST"])
 def api_urls():
     if request.method == "POST":
-        open(URLS, "w", encoding="utf-8").write(request.get_data(as_text=True).strip() + "
-")
+        open(URLS, "w", encoding="utf-8").write(request.get_data(as_text=True).strip() + chr(10))
         for f in os.listdir(CACHE): os.remove(os.path.join(CACHE, f))
         return "OK"
     urls = [u.strip() for u in open(URLS, encoding="utf-8", errors="ignore") if u.strip().startswith("http")] if os.path.exists(URLS) else []
