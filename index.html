@@ -146,7 +146,7 @@ async function pasteAddr(){
   }catch(e){document.getElementById("evSt").textContent="⚠️ Utilise Ctrl+V dans la case Lieu"}
 }
 function openGoogleMaps(){
-  const raw=extractStreetAddr(document.getElementById("evL").value.trim()||"Tournai, Belgique");
+  const raw=document.getElementById("evL").value.trim()||"Tournai, Belgique";
   if(navigator.clipboard) navigator.clipboard.writeText(raw).catch(()=>{});
   document.getElementById("evSt").textContent="🌍 Ouverture Google Maps (adresse copiée : "+raw+")";
   const url=["https:","","https://google.com","maps","search","?api=1&query="+encodeURIComponent(raw)].join(String.fromCharCode(47));
