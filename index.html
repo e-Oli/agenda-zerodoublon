@@ -132,7 +132,7 @@ function pickAddr(addr,lat,lon){
   fr.src=`/api/geocode?q={lon-d},${lat-d},${lon+d},${lat+d}&layer=mapnik&marker=${lat},${lon}`;
 }
 async function showEmbeddedMap(srv){
-  const raw=(document.getElementById("evL").value.trim()||"Tournai, Belgique").replace(/"[^"]+"/g,"").replace(/([A-Za-zÀ-ÿ])(\d)/g,"$1 $2").trim();
+  const raw=extractStreetAddr(document.getElementById("evL").value.trim()||"Tournai, Belgique");
   const wrap=document.getElementById("mapWrap"),fr=document.getElementById("mapFrame"),st=document.getElementById("mapStatus");
   wrap.style.display="block";
   if(srv==="gmaps"){
@@ -142,6 +142,11 @@ async function showEmbeddedMap(srv){
   }
   st.textContent="🗺️ OpenStreetMap : "+raw;
   fr.src="https://openstreetmap.org"+encodeURIComponent(raw);
+}
+function extractStreetAddr(s){
+  const f=formatAddr(s);
+  const m=f.match(/(grand[-\s]?place|rue|avenue|av\.|boulevard|bd\.|place|chauss[ée]e|chemin|all[ée]e|impasse|quai|dr[èe]ve|clos|sentier|route|square|voie|passage|esplanade|parvis|faubourg|cours|venelle).*/i);
+  return m?m[0].trim():f;
 }
 function formatAddr(s){
   if(!s)return "";
