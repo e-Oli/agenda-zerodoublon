@@ -148,9 +148,9 @@ async function pasteAddr(){
 function openGoogleMaps(){
   const raw=document.getElementById("evL").value.trim()||"Tournai, Belgique";
   if(navigator.clipboard) navigator.clipboard.writeText(raw).catch(()=>{});
-  document.getElementById("evSt").textContent="🌍 Google Maps ouvert (adresse copiée : "+raw+")";
+  document.getElementById("evSt").textContent="🌍 Adresse copiée : "+raw+" (colle avec Ctrl+V)";
   const url=["https:","","https://google.com","maps"].join(String.fromCharCode(47));
-  window.open(url,"_blank","noopener,noreferrer");
+  window.open(url,"gmaps_popup","popup=yes,width=1180,height=780,left=140,top=90,resizable=yes,scrollbars=yes");
 }
 function autoGrow(el){el.style.height="auto";el.style.height=Math.min(el.scrollHeight+4,window.innerHeight*0.52)+"px"}
 function autoEnd(){const h=document.getElementById("evH").value,he=document.getElementById("evHe");if(h&&!he.value){const [hh,mm]=h.split(":").map(Number);he.value=String((hh+1)%24).padStart(2,"0")+":"+String(mm).padStart(2,"0")}}
