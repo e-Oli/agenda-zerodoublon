@@ -145,8 +145,8 @@ async function showEmbeddedMap(srv){
 }
 function extractStreetAddr(s){
   const f=formatAddr(s);
-  const m=f.match(/(grand[-\s]?place|rue|avenue|av\.|boulevard|bd\.|place|chauss[ée]e|chemin|all[ée]e|impasse|quai|dr[èe]ve|clos|sentier|route|square|voie|passage|esplanade|parvis|faubourg|cours|venelle).*/i);
-  return m?m[0].trim():f;
+  const m=f.match(/(?:^|[\s,\-"('])(grand[-\s]?place|rue|avenue|av\.|boulevard|bd\.|place|chauss[ée]e|chemin|all[ée]e|impasse|quai|dr[èe]ve|clos|sentier|route|square|voie|passage|esplanade|parvis|faubourg|cours|venelle|pl\.|ch\.)(.*)/i);
+  return m?(m[1]+m[2]).trim():f;
 }
 function formatAddr(s){
   if(!s)return "";
