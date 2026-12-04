@@ -38,17 +38,17 @@ def index(): return send_file(HTML)
 
 @app.route("/api/events")
 def events():
-    urls = [u.strip() for u in open(URLS, errors="ignore") if u.strip().startswith("http")] if os.path.exists(URLS) else []
+    urls = list(dict.fromkeys([u.strip() for u in open(URLS, errors="ignore") if u.strip().startswith("http")])) if os.path.exists(URLS) else []
     force = request.args.get("force") == "1"
     if force and urls:
         with ThreadPoolExecutor(max_workers=8) as ex: blocks = [b for b in ex.map(dl, enumerate(urls)) if b]
     else:
         blocks = [open(os.path.join(CACHE, f"cal_{i}.ics"), "rb").read() if os.path.exists(os.path.join(CACHE, f"cal_{i}.ics")) else dl((i, u)) for i, u in enumerate(urls)]
-    evs = []
+    evs, seen_names = [], {}
     for i, raw in enumerate(blocks):
         if not raw: continue
         cal = Calendar.from_ical(raw)
-        cname = str(cal.get("X-WR-CALNAME", f"Agenda #{i+1}")).strip()
+        base_n = str(cal.get("X-WR-CALNAME", f"Agenda #{i+1}")).strip(); seen_names[base_n] = seen_names.get(base_n, 0) + 1; cname = base_n if seen_names[base_n] == 1 else f"{base_n} (#{seen_names[base_n]})"
         for c in cal.walk("VEVENT"):
             s = str(c.get("SUMMARY", "(Sans titre)")).strip()
             det = (clean(str(c.get("LOCATION", ""))) + " — " + clean(str(c.get("DESCRIPTION", "")))).strip(" —")[:160]

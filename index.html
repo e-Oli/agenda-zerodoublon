@@ -39,7 +39,7 @@ dialog::backdrop{background:rgba(0,0,0,0.7)}
 </dialog>
 <script>
 let DATA=[], ONLY_DUP=false, ONLY_FUT=true, SORT_COL="sort", SORT_ASC=true;
-const TODAY=new Date().toISOString().slice(0,10); const PAL=["#0284c7","#059669","#d97706","#7c3aed","#db2777","#0891b2","#ea580c","#4f46e5"]; let CAL_MAP={}; function getCol(c){ if(!(c in CAL_MAP)) CAL_MAP[c]=PAL[Object.keys(CAL_MAP).length%PAL.length]; return CAL_MAP[c]; }
+const TODAY=new Date().toISOString().slice(0,10); const PAL=["#38bdf8","#34d399","#fbbf24","#c084fc","#f472b6","#2dd4bf","#fb923c","#60a5fa"]; let CAL_MAP={}; function getCol(c){ if(!(c in CAL_MAP)) CAL_MAP[c]=PAL[Object.keys(CAL_MAP).length%PAL.length]; return CAL_MAP[c]; }
 async function syncNow(force=false){
   document.getElementById("stats").textContent=force?"⏳ Synchronisation Google en cours...":"⚡ Chargement instantané...";
   const r=await fetch(force?"/api/events?force=1":"/api/events");
@@ -60,7 +60,7 @@ function render(){
     const hay=(e.date+" "+e.time+" "+e.cal+" "+e.title+" "+e.details+" "+e.diag).toLowerCase();
     if(q.length && !q.every(w=>hay.includes(w))) continue;
     n++; if(e.dup) dupShown++;
-    html+=`<tr onclick="navigator.clipboard.writeText(this.innerText)" title="Cliquer pour copier la ligne" class="${e.dup?"dup":(e.rep?"rep":"")}"><td><b>${e.date}</b></td><td>${e.time}</td><td><span class="badge" style="background:${getCol(e.cal)}">${e.cal}</span></td><td><b>${e.title}</b></td><td>${e.details}</td><td>${e.diag}</td></tr>`;
+    html+=`<tr onclick="navigator.clipboard.writeText(this.innerText)" title="Cliquer pour copier la ligne" class="${e.dup?"dup":(e.rep?"rep":"")}"><td><b>${e.date}</b></td><td>${e.time}</td><td><span class="badge" style="background:${getCol(e.cal)};color:#0f172a">${e.cal}</span></td><td><b>${e.title}</b></td><td>${e.details}</td><td>${e.diag}</td></tr>`;
   }
   tb.innerHTML=html;
   document.getElementById("stats").textContent=`📊 ${n} événement(s) affiché(s) sur ${DATA.length} au total`;
