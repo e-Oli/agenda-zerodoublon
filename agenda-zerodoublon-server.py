@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 __authors__ = "e-Oli & Gemini (Google)"
-import os, re, io, json, html, urllib.request
+import os, re, io, gzip, json, html, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, date
 from collections import defaultdict
@@ -12,7 +12,7 @@ app = Flask(__name__)
 CONF = os.path.expanduser("~/.config/agenda-zerodoublon")
 URLS, SETTINGS, CACHE, HTML = [os.path.join(CONF, x) for x in ("urls.txt", "settings.json", "cache", "index.html")]
 os.makedirs(CACHE, exist_ok=True)
-MEM_CACHE = None; PARSED_F = os.path.join(CONF, "parsed_cache.json")
+MEM_CACHE = None; MEM_GZ = None; MEM_GZ = None; PARSED_F = os.path.join(CONF, "parsed_cache.json")
 
 def cfg():
     try: d = json.load(open(SETTINGS, encoding="utf-8"))
@@ -55,19 +55,25 @@ def api_settings():
     if request.method == "POST":
         b = request.get_json(silent=True) or {}
         if "disable_alarms" in b: c["disable_alarms"] = bool(b["disable_alarms"])
-        MEM_CACHE = None; os.path.exists(PARSED_F) and os.remove(PARSED_F)
+        MEM_CACHE = None; MEM_GZ = None; MEM_GZ = None; os.path.exists(PARSED_F) and os.remove(PARSED_F)
         if "disabled_urls" in b: c["disabled_urls"] = list(b["disabled_urls"])
-        MEM_CACHE = None; os.path.exists(PARSED_F) and os.remove(PARSED_F)
+        MEM_CACHE = None; MEM_GZ = None; MEM_GZ = None; os.path.exists(PARSED_F) and os.remove(PARSED_F)
         save_cfg(c)
     return jsonify(c)
 @app.route("/api/events")
 def events():
     global MEM_CACHE
+    global MEM_GZ
+    def send_gz(obj):
+        global MEM_GZ
+        if MEM_GZ is None:
+            MEM_GZ = gzip.compress(json.dumps(obj, separators=(",", ":")).encode("utf-8"), compresslevel=4)
+        return Response(MEM_GZ, mimetype="application/json", headers={"Content-Encoding": "gzip"})
     if request.args.get("force") != "1":
-        if MEM_CACHE is not None: return jsonify(MEM_CACHE)
+        if MEM_CACHE is not None: return send_gz(MEM_CACHE)
         if os.path.exists(PARSED_F):
             MEM_CACHE = json.load(open(PARSED_F, encoding="utf-8"))
-            return jsonify(MEM_CACHE)
+            return send_gz(MEM_CACHE)
     c = cfg(); dis_al, dis_u = c["disable_alarms"], set(c["disabled_urls"])
     urls = list(dict.fromkeys([u.strip() for u in open(URLS, errors="ignore") if u.strip().startswith("http")])) if os.path.exists(URLS) else []
     if request.args.get("force") == "1" and urls:
@@ -110,9 +116,11 @@ def events():
             at = f"🔕 {e['alarms']} alarme(s) coupée(s)" if dis_al else f"🔔 {e['alarms']} alarme(s)"
             e["diag"] = (e["diag"] + " • " + at).strip(" •")
     evs.sort(key=lambda x: x["sort"])
+    for e in evs: e.pop("norm", None)
     MEM_CACHE = {"events": evs, "disable_alarms": dis_al, "total_alarms": tot_al}
+    MEM_GZ = None
     json.dump(MEM_CACHE, open(PARSED_F, "w", encoding="utf-8"))
-    return jsonify(MEM_CACHE)
+    return send_gz(MEM_CACHE)
 @app.route("/agenda-unifie.ics")
 def unified_ics():
     c = cfg(); dis_al, dis_u = c["disable_alarms"], set(c["disabled_urls"])
@@ -155,7 +163,7 @@ def api_urls():
     c = cfg()
     if request.method == "POST":
         open(URLS, "w", encoding="utf-8").write(request.get_data(as_text=True).strip() + chr(10))
-        MEM_CACHE = None; os.path.exists(PARSED_F) and os.remove(PARSED_F)
+        MEM_CACHE = None; MEM_GZ = None; MEM_GZ = None; os.path.exists(PARSED_F) and os.remove(PARSED_F)
     for f in os.listdir(CACHE): os.remove(os.path.join(CACHE, f))
     return "OK"
     urls = [u.strip() for u in open(URLS, encoding="utf-8", errors="ignore") if u.strip().startswith("http")] if os.path.exists(URLS) else []
@@ -222,7 +230,7 @@ def google_clean():
                     del_al += 1
             pt = res.get("nextPageToken")
             if not pt: break
-    MEM_CACHE = None
+    MEM_CACHE = None; MEM_GZ = None; MEM_GZ = None
     for f in os.listdir(CACHE): os.remove(os.path.join(CACHE, f))
     return jsonify({"ok": True, "deleted_dups": del_dup, "cleared_alarms": del_al})
 
