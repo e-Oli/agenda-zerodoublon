@@ -93,7 +93,7 @@ def events():
         cn = bn if seen_n[bn] == 1 else f"{bn} (#{seen_n[bn]})"
         for ev in cal.walk("VEVENT"):
             s = str(ev.get("SUMMARY", "(Sans titre)")).strip()
-            det = (clean(str(ev.get("LOCATION", ""))) + " — " + clean(str(ev.get("DESCRIPTION", "")))).strip(" —")[:160]
+            loc_s, desc_s = clean(str(ev.get("LOCATION", ""))), clean(str(ev.get("DESCRIPTION", ""))); det = desc_s[:160]
             dts = ev.get("DTSTART")
             if not dts: continue
             dt = dts.dt
@@ -101,7 +101,7 @@ def events():
             elif isinstance(dt, date): sk, ds, ts = dt.strftime("%Y-%m-%d 00:00"), dt.strftime("%d/%m/%Y"), "Journée"
             else: continue
             al = sum(1 for sub in ev.subcomponents if getattr(sub, "name", "") == "VALARM"); tot_al += al
-            evs.append({"sort": sk, "date": ds, "time": ts, "cal": cn, "title": s, "details": det, "norm": norm(s), "dup": False, "is_extra_dup": False, "rep": False, "diag": "", "alarms": al})
+            evs.append({"sort": sk, "date": ds, "time": ts, "cal": cn, "title": s, "loc": loc_s, "desc": desc_s, "details": det, "norm": norm(s), "dup": False, "is_extra_dup": False, "rep": False, "diag": "", "alarms": al})
     by_day = defaultdict(list)
     for idx, e in enumerate(evs): by_day[e["date"]].append(idx)
     for idx, e in enumerate(evs):
