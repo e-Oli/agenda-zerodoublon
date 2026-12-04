@@ -24,7 +24,6 @@ body.light td{border-bottom:1px solid #e2e8f0;color:#1e293b}body.light dialog{ba
   <button id="bfut" class="primary" title="Basculer entre Dès aujourd'hui et Tout l'historique" onclick="toggleFut()">📅 Dès aujourd'hui</button>
   <button id="bzd" class="muted" title="Cliquer pour changer de vue : Doublons masqués → Doublons seuls → Tout afficher" onclick="toggleInspectDup()">🔍 Doublons (0)</button>
   <button id="balarm" class="muted" title="Couper ou réactiver toutes les sonneries/rappels" onclick="openCleanMenu()">🔔 Alarmes (0)</button>
-  <button class="primary" title="Re-télécharger et synchroniser les agendas" onclick="syncNow(true)">🔄 Actualiser</button>
   <button class="primary" title="Nettoyer définitivement les doublons et alarmes (en ligne sur Google + flux unifié)" onclick="openCleanMenu()">🧹 Nettoyer</button>
   
   <button title="Gérer les sous-agendas (.ics), l'export unifié, l'historique et le thème" onclick="openCfg()">⚙️ Options</button>
@@ -44,7 +43,7 @@ body.light td{border-bottom:1px solid #e2e8f0;color:#1e293b}body.light dialog{ba
 <button onclick="toggleAllUrls(false)" style="background:#7f1d1d">⏸️ Tout désactiver</button>
 <button onclick="toggleAllUrls(true)" class="muted">▶️ Tout activer</button></div>
 <div id="ul" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(390px,1fr));gap:10px;max-height:46vh;overflow-y:auto"></div>
-<div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><div> <button onclick="openHist()">📜 Historique</button> <button id="btheme" onclick="toggleTheme()">☀️ Thème clair</button></div><button class="primary" onclick="openCfg()">Fermer</button></div></dialog>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><div> <button onclick="document.getElementById('dlg').close();syncNow(true)">🔄 Recharger depuis Internet</button> <button onclick="openHist()">📜 Historique</button> <button id="btheme" onclick="toggleTheme()">☀️ Thème clair</button></div><button class="primary" onclick="openCfg()">Fermer</button></div></dialog>
 <dialog id="hdlg"><h3 style="margin-top:0;color:#38bdf8">📜 Historique des nettoyages effectués</h3><div id="hlist" style="max-height:55vh;overflow-y:auto;display:flex;flex-direction:column;gap:10px"></div><div style="text-align:right;margin-top:12px"><button onclick="document.getElementById('hdlg').close()">Fermer</button></div></dialog>
 <dialog id="cdlg" style="max-width:460px"><h3 style="margin-top:0;color:#38bdf8">🧹 Que souhaitez-vous nettoyer ?</h3>
 <p style="font-size:13px;color:#94a3b8">L'opération s'applique sur vos agendas en ligne (Google), votre flux unifié (.ics) et met à jour l'affichage automatiquement :</p>
