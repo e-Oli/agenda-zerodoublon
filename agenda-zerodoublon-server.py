@@ -348,12 +348,13 @@ def api_event_update():
 
 @app.route("/api/gmaps")
 def api_gmaps():
+    import shutil, subprocess
     env = {**os.environ, "WAYLAND_DISPLAY": os.environ.get("WAYLAND_DISPLAY", "wayland-0"), "DISPLAY": os.environ.get("DISPLAY", ":0")}
     for br in ("firefox", "librewolf", "floorp", "brave", "chromium", "google-chrome-stable", "vivaldi-stable"):
         if shutil.which(br):
-            subprocess.Popen([br, "--new-window", "https://https://google.com/maps/"], env=env, start_new_session=True)
+            subprocess.Popen([br, "--new-window", "https://www.google.com/maps/"], env=env, start_new_session=True)
             return jsonify({"ok": True, "browser": br})
-    subprocess.Popen(["xdg-open", "https://https://google.com/maps/"], env=env, start_new_session=True)
+    subprocess.Popen(["xdg-open", "https://www.google.com/maps/"], env=env, start_new_session=True)
     return jsonify({"ok": True})
 
 if __name__ == "__main__": app.run(host="127.0.0.1", port=8765)
