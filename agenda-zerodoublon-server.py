@@ -54,7 +54,7 @@ def api_settings():
     if request.method == "POST":
         b = request.get_json(silent=True) or {}
         if "disable_alarms" in b: c["disable_alarms"] = bool(b["disable_alarms"])
-        global MEM_CACHE; MEM_CACHE = None
+        MEM_CACHE = None
         if "disabled_urls" in b: c["disabled_urls"] = list(b["disabled_urls"])
         global MEM_CACHE; MEM_CACHE = None
         save_cfg(c)
