@@ -101,7 +101,7 @@ body.light dialog .card,body.light dialog details{background:#f8fafc!important;c
 </div>
 <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px">
   <button class="muted" onclick="saveEv('save')">💾 Enregistrer</button>
-  <button type="button" class="primary" title="Vérifier l'orthographe et la grammaire en français (100% hors ligne)" onclick="checkSpellEv()">✍️ Corriger</button>
+  <button type="button" class="primary" title="Vérifier l'orthographe et la grammaire en français (100% hors ligne)" onclick="checkSpellEv()">✍️ Orthographe</button>
   <button onclick="navigator.clipboard.writeText(document.getElementById('evD').value+' '+document.getElementById('evH').value+' — '+document.getElementById('evT').value);document.getElementById('evSt').textContent='✅ Copié !'">📋 Copier</button>
   <button id="evDelBtn" style="background:#b91c1c;color:#fff;border:none" onclick="saveEv('delete')">🗑️ Supprimer</button>
 </div></dialog>
@@ -157,10 +157,17 @@ async function checkSpellEv(){
   st.textContent="";
   if(!r.issues||!r.issues.length){box.style.display="block";box.innerHTML="<span style='color:#34d399;font-weight:bold'>✅ Aucune faute d'orthographe ni de grammaire détectée !</span>";return}
   box.style.display="block";
-  box.innerHTML="<b>✍️ Suggestions détectées ("+r.issues.length+") :</b><br>"+r.issues.map((it,idx)=>{
+  window._LAST_SPELL=r.issues;box.innerHTML="<div style='display:flex;justify-content:space-between;align-items:center'><b>✍️ Suggestions détectées ("+r.issues.length+") :</b><button type='button' class='muted' style='padding:4px 10px;font-size:12px' onclick='applyAllSpell()'>✨ Tout corriger</button></div>"+r.issues.map((it,idx)=>{
     const btns=(it.reps||[]).map(rep=>`<button type="button" style="padding:3px 8px;margin:2px;font-size:12px;background:#0284c7;color:#fff;border:none;border-radius:6px" onclick="applySpellFix('${it.field}','${it.bad.replace(/'/g,"\x27")}','${rep.replace(/'/g,"\x27")}')">${rep}</button>`).join("");
     return `<div style="margin-top:6px;padding-top:6px;border-top:1px solid #334155">• <b>${it.label}</b> — <span style="color:#f87171;text-decoration:underline">${it.bad}</span> : <span style="color:#94a3b8">${it.msg}</span><br>${btns||"<i style='color:#64748b'>Aucune suggestion</i>"}</div>`;
   }).join("");
+}
+function applyAllSpell(){
+  const map={title:"evT",loc:"evL",desc:"evDesc"};
+  for(const it of (window._LAST_SPELL||[])){
+    if(it.reps&&it.reps.length){const el=document.getElementById(map[it.field]);if(el)el.value=el.value.replace(it.bad,it.reps[0]);}
+  }
+  checkSpellEv();
 }
 function applySpellFix(field,bad,rep){
   const map={title:"evT",loc:"evL",desc:"evDesc"},el=document.getElementById(map[field]);
