@@ -30,7 +30,7 @@ body.light td{border-bottom:1px solid #e2e8f0;color:#1e293b}body.light dialog{ba
   <button title="Gérer les sous-agendas (.ics), l'export unifié, l'historique et le thème" onclick="openCfg()">⚙️ Options</button>
 </div>
 <div class="bar"><span id="stats">Chargement...</span><span id="al" class="alert"></span></div>
-<table><thead><tr><th onclick="sortBy('sort')">Date ↕</th><th onclick="sortBy('time')">Heure ↕</th><th onclick="sortBy('cal')">Agenda ↕</th><th onclick="sortBy('title')">Activité ↕</th><th>Lieu / Détails</th><th onclick="sortBy('diag')">Diagnostic ↕</th></tr></thead><tbody id="tb"></tbody></table>
+<table><thead><tr><th onclick="sortBy('sort')">📅 Date ↕</th><th onclick="sortBy('time')">🕒 Heure ↕</th><th onclick="sortBy('cal')">📂 Agenda ↕</th><th onclick="sortBy('title')">📌 Activité ↕</th><th onclick="sortBy('loc')">📍 Lieu ↕</th><th>📝 Détails</th><th onclick="sortBy('diag')">🩺 État ↕</th></tr></thead><tbody id="tb"></tbody></table>
 <dialog id="dlg"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 id="dlgTitle" style="margin:0;color:#38bdf8">⚙️ Gestion des Sources, Flux & Fichiers (.ics)</h3><button style="padding:4px 10px;background:transparent;font-size:18px" title="Fermer" onclick="openCfg()">✕</button></div>
 <div style="display:flex;gap:8px;margin:12px 0;flex-wrap:wrap"><input id="nu" type="text" style="-webkit-text-security:disc" placeholder="Coller une URL iCal (https://...)...">
 <button class="primary" onclick="addU()">+ Ajouter</button>
@@ -101,7 +101,7 @@ function openEv(i){
   CUR_EV=CUR_LIST[i];if(!CUR_EV)return;IS_NEW_EV=false;
   document.getElementById("evCalSel").style.display="none";document.getElementById("evDelBtn").style.display="inline-block";document.getElementById("evDupWarn").style.display="none";
   document.getElementById("evCal").textContent="✏️ "+CUR_EV.cal;
-  document.getElementById("evT").value=CUR_EV.title||"";document.getElementById("evD").value=(CUR_EV.sort||"").slice(0,10);document.getElementById("evH").value=CUR_EV.time==="Journée"?"":(CUR_EV.time||"");document.getElementById("evL").value=CUR_EV.loc||"";document.getElementById("evDesc").value=CUR_EV.desc||CUR_EV.details||"";document.getElementById("evSt").textContent="";
+  document.getElementById("evT").value=CUR_EV.title||"";document.getElementById("evD").value=(CUR_EV.sort||"").slice(0,10);document.getElementById("evH").value=CUR_EV.time==="Journée"?"":(CUR_EV.time||"");document.getElementById("evL").value=CUR_EV.loc||"";document.getElementById("evDesc").value=CUR_EV.desc||"";document.getElementById("evSt").textContent="";
   document.getElementById("evdlg").showModal();
 }
 async function saveEv(action){
@@ -146,7 +146,7 @@ function render(){
     n++;if(e.dup)dup++;
     if(n<=MAX_ROWS){
       const idx=CUR_LIST.push(e)-1;
-      h+=`<tr style="cursor:pointer" title="Cliquer pour voir le détail ou modifier" onclick="openEv(${idx})" class="${e.is_extra_dup?"dup":(e.rep?"rep":"")}"><td><b>${e.date}</b></td><td>${e.time}</td><td><span class="badge" style="background:${getCol(e.cal)};color:#0f172a">${e.cal}</span></td><td><b>${e.title}</b></td><td>${e.details}</td><td>${e.diag} <span style="float:right;opacity:0.8" title="Voir / Modifier">✏️</span></td></tr>`;
+      h+=`<tr style="cursor:pointer" title="Cliquer pour voir le détail ou modifier" onclick="openEv(${idx})" class="${e.is_extra_dup?"dup":(e.rep?"rep":"")}"><td><b>${e.date}</b></td><td>${e.time}</td><td><span class="badge" style="background:${getCol(e.cal)};color:#0f172a">${e.cal}</span></td><td><b>${e.title}</b></td><td>${e.loc||""}</td><td>${e.desc||e.details||""}</td><td>${e.diag} <span style="float:right;opacity:0.8" title="Voir / Modifier">✏️</span></td></tr>`;
     }
   }
   document.getElementById("tb").innerHTML=h;
