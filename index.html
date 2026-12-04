@@ -81,10 +81,15 @@ body.light dialog .card,body.light dialog details{background:#f8fafc!important;c
   <label style="font-size:12px;color:#94a3b8">📍 Lieu (vérifier ou corriger l'adresse)
   <div style="display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap">
     <input id="evL" placeholder="Ex. Grand-Place, 7500 Tournai" style="flex:1;min-width:220px">
-    <button type="button" title="Vérifier l'adresse sur OpenStreetMap (carte libre)" onclick="openMap('osm')">🗺️ OSM</button>
-    <button type="button" class="primary" title="Ouvrir l'adresse dans Google Maps" onclick="openMap('gmaps')">📍 Google Maps</button>
+    <button type="button" class="muted" title="Afficher la carte libre OpenStreetMap directement ici" onclick="showEmbeddedMap('osm')">🗺️ Carte OSM</button>
+    <button type="button" class="primary" title="Afficher la carte Google Maps directement ici" onclick="showEmbeddedMap('gmaps')">📍 Carte Google</button>
   </div>
 </label>
+<div id="mapWrap" style="display:none;position:relative;border:1px solid #38bdf8;border-radius:10px;overflow:hidden;height:280px;background:#0f172a">
+  <button type="button" onclick="document.getElementById('mapWrap').style.display='none'" style="position:absolute;top:8px;right:8px;z-index:5;padding:4px 10px;background:#181b22;color:#fff;border:1px solid #38bdf8">✕ Fermer carte</button>
+  <div id="mapStatus" style="position:absolute;top:8px;left:8px;z-index:5;padding:4px 10px;background:rgba(24,27,34,0.88);color:#38bdf8;border-radius:6px;font-size:12px"></div>
+  <iframe id="mapFrame" style="width:100%;height:100%;border:0" loading="lazy"></iframe>
+</div>
   <label style="font-size:12px;color:#94a3b8">Description / Notes<textarea id="evDesc" oninput="autoGrow(this)" style="width:100%;margin-top:4px;padding:10px;font-family:inherit;line-height:1.5;resize:vertical;min-height:76px;max-height:52vh"></textarea></label>
   <div id="evDupWarn" style="display:none;background:rgba(245,158,11,0.18);border:1px solid #f59e0b;color:#fbbf24;padding:10px;border-radius:8px;font-size:13px"></div>
   <div id="evSt" style="font-size:13px;color:#34d399"></div>
@@ -97,7 +102,28 @@ body.light dialog .card,body.light dialog details{background:#f8fafc!important;c
 <script>
 let IS_NEW_EV=false;
 function normTxt(s){return (s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim()}
-function openMap(srv){const q=encodeURIComponent(document.getElementById("evL").value.trim()||"Tournai");window.open(srv==="osm"?`https://openstreetmap.org{q}`:`https://google.com{q}`,"_blank","noopener")}
+async function showEmbeddedMap(srv){
+  const raw=document.getElementById("evL").value.trim()||"Tournai, Belgique";
+  const wrap=document.getElementById("mapWrap"),fr=document.getElementById("mapFrame"),st=document.getElementById("mapStatus");
+  wrap.style.display="block";
+  if(srv==="gmaps"){
+    st.textContent="📍 Google Maps : "+raw;
+    fr.src="https://google.com"+encodeURIComponent(raw)+"&output=embed";
+    return;
+  }
+  st.textContent="⏳ Recherche OpenStreetMap...";
+  try{
+    const r=await(await fetch("https://openstreetmap.org"+encodeURIComponent(raw))).json();
+    if(r&&r.length){
+      const lat=parseFloat(r[0].lat),lon=parseFloat(r[0].lon),d=0.008;
+      st.textContent="🗺️ OSM : "+r[0].display_name.slice(0,65);
+      fr.src=`https://openstreetmap.org{lon-d},${lat-d},${lon+d},${lat+d}&layer=mapnik&marker=${lat},${lon}`;
+    }else{
+      st.textContent="⚠️ Adresse introuvable sur OSM — essai avec la ville...";
+      fr.src="https://openstreetmap.org";
+    }
+  }catch(e){st.textContent="❌ Erreur réseau OSM"}
+}
 function autoGrow(el){el.style.height="auto";el.style.height=Math.min(el.scrollHeight+4,window.innerHeight*0.52)+"px"}
 function autoEnd(){const h=document.getElementById("evH").value,he=document.getElementById("evHe");if(h&&!he.value){const [hh,mm]=h.split(":").map(Number);he.value=String((hh+1)%24).padStart(2,"0")+":"+String(mm).padStart(2,"0")}}
 function checkDupLive(){
@@ -112,7 +138,7 @@ async function openNewEv(){
   const sel=document.getElementById("evCalSel");sel.style.display="inline-block";sel.innerHTML="<option value='primary'>Agenda principal</option>";
   document.getElementById("evDelBtn").style.display="none";
   document.getElementById("evT").value="";document.getElementById("evD").value=TODAY;document.getElementById("evH").value="";document.getElementById("evHe").value="";document.getElementById("evL").value="";document.getElementById("evDesc").value="";document.getElementById("evSt").textContent="";document.getElementById("evDupWarn").style.display="none";
-  document.getElementById("evdlg").showModal();autoGrow(document.getElementById("evDesc"));
+  document.getElementById("mapWrap").style.display="none";document.getElementById("evdlg").showModal();autoGrow(document.getElementById("evDesc"));
   const cals=await(await fetch("/api/calendars-writable")).json();
   if(cals.length)sel.innerHTML=cals.map(c=>`<option value="${c.id}">${c.name}</option>`).join("");
 }
@@ -121,7 +147,7 @@ function openEv(i){
   document.getElementById("evCalSel").style.display="none";document.getElementById("evDelBtn").style.display="inline-block";document.getElementById("evDupWarn").style.display="none";
   document.getElementById("evCal").textContent="✏️ "+CUR_EV.cal;
   document.getElementById("evT").value=CUR_EV.title||"";document.getElementById("evD").value=(CUR_EV.sort||"").slice(0,10);const pts=(CUR_EV.time||"").split(" – ");document.getElementById("evH").value=CUR_EV.time==="Journée"?"":(pts[0]||"");document.getElementById("evHe").value=pts[1]||"";if(pts[0]&&!pts[1])autoEnd();document.getElementById("evL").value=CUR_EV.loc||"";document.getElementById("evDesc").value=CUR_EV.desc||"";document.getElementById("evSt").textContent="";
-  document.getElementById("evdlg").showModal();autoGrow(document.getElementById("evDesc"));
+  document.getElementById("mapWrap").style.display="none";document.getElementById("evdlg").showModal();autoGrow(document.getElementById("evDesc"));
 }
 async function saveEv(action){
   const st=document.getElementById("evSt");st.textContent="⏳ Enregistrement...";
