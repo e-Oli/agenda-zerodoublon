@@ -313,12 +313,19 @@ def api_open_map():
 
 @app.route("/api/geocode")
 def api_geocode():
-    q = urllib.request.quote(request.args.get("q", "").strip())
-    if not q: return jsonify([])
-    try:
-        req = urllib.request.Request(f"https://openstreetmap.org{q}", headers={"User-Agent": "AgendaZeroDoublon/1.0 (https://github.com)"})
-        return jsonify(json.loads(urllib.request.urlopen(req, timeout=8).read().decode("utf-8", "ignore")))
-    except Exception:
-        return jsonify([])
+    raw = request.args.get("q", "").strip()
+    if not raw: return jsonify([])
+    cleaned = re.sub(chr(34) + "[^" + chr(34) + "]+" + chr(34), "", raw).strip(" ,-")
+    cands = [raw, cleaned]
+    if "," in cleaned: cands.append(cleaned.split(",")[-1].strip())
+    for c in dict.fromkeys(x for x in cands if len(x) >= 3):
+        try:
+            q = urllib.request.quote(c)
+            req = urllib.request.Request(f"https://openstreetmap.org{q}", headers={"User-Agent": "AgendaZeroDoublon/1.0 (https://github.com)"})
+            res = json.loads(urllib.request.urlopen(req, timeout=8).read().decode("utf-8", "ignore"))
+            if res: return jsonify(res)
+        except Exception:
+            pass
+    return jsonify([])
 
 if __name__ == "__main__": app.run(host="127.0.0.1", port=8765)
